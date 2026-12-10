@@ -1,10 +1,15 @@
 import { Route, Switch, useRouteMatch } from 'react-router-dom';
 import { CardItem } from '../../../lib/types/search';
+import ChosenProduct from './ChosenProduct';
+import Products from './Products';
+import '../../../css/products.css';
 
 interface ProductsPageProps { onAdd: (item: CardItem) => void }
 
 export default function ProductsPage({ onAdd }: ProductsPageProps) {
-  const { path } = useRouteMatch();
-  void onAdd;
-  return <Switch><Route path={`${path}/:productId`}><main className="account-page"><h1>Mahsulot tafsilotlari</h1><p>Bu sahifa keyingi bosqichda tayyorlanadi.</p></main></Route><Route path={path}><main className="account-page"><h1>Mahsulotlar</h1><p>Mahsulotlar sahifasi keyingi bosqichda tayyorlanadi.</p></main></Route></Switch>;
+  const products = useRouteMatch();
+  return <div className="products-page"><Switch>
+    <Route path={`${products.path}/:productId`}><ChosenProduct onAdd={onAdd} /></Route>
+    <Route path={products.path}><Products onAdd={onAdd} /></Route>
+  </Switch></div>;
 }

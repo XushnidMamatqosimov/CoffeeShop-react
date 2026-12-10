@@ -20,6 +20,7 @@ export enum ProductStatus {
 }
 
 export enum ProductCollection {
+  COFFEE = "COFFEE",
   DISH = "DISH",
   SALAD = "SALAD",
   DRINKS = "DRINKS",

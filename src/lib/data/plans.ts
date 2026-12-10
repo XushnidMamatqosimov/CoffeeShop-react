@@ -6,7 +6,7 @@ export const plans = [
     author: "CoffeeShop",
     date: "Demonstration",
     location: "Online",
-    img: "/img/discount.webp",
+    img: "/img/latte-pour.jpg",
   },
   {
     title: "Coming Soon",
@@ -14,7 +14,7 @@ export const plans = [
     author: "CoffeeShop",
     date: "Demonstration",
     location: "Online",
-    img: "/img/fresh.webp",
+    img: "/img/latte-pour.jpg",
   },
   {
     title: "New Project Launch",
@@ -22,7 +22,7 @@ export const plans = [
     author: "CoffeeShop",
     date: "Demonstration",
     location: "Online",
-    img: "/img/coming.webp",
+    img: "/img/latte-pour.jpg",
   },
   {
     title: "Social Media Updates",
@@ -30,6 +30,6 @@ export const plans = [
     author: "CoffeeShop",
     date: "Demonstration",
     location: "Online",
-    img: "/img/food-city.webp",
+    img: "/img/latte-pour.jpg",
   },
 ];
