@@ -1,8 +1,6 @@
 import { useEffect, useState } from 'react';
 import axios from 'axios';
-import ArrowForwardRoundedIcon from '@mui/icons-material/ArrowForwardRounded';
 import CoffeeRoundedIcon from '@mui/icons-material/CoffeeRounded';
-import LocalCafeOutlinedIcon from '@mui/icons-material/LocalCafeOutlined';
 import SpaOutlinedIcon from '@mui/icons-material/SpaOutlined';
 import { serverApi } from '../../../lib/config';
 import { Product } from '../../../lib/types/product';
@@ -49,33 +47,9 @@ export default function HomePage() {
   return (
     <div className="coffee-page" id="top">
       <a className="skip-link" href="#main">Asosiy tarkibga o‘tish</a>
-      <header className="site-header">
-        <div className="site-header__inner">
-          <a className="brand" href="#top" aria-label="CoffeeShop bosh sahifa">
-            <img src="/img/coffeeshop-logo.svg" alt="CoffeeShop" />
-          </a>
-          <nav className="site-nav" aria-label="Asosiy navigatsiya">
-            <a href="#menu">Menyu</a>
-            <a href="#about">Biz haqimizda</a>
-          </nav>
-          <a className="header-link" href="#menu">Menyuni ko‘rish <ArrowForwardRoundedIcon fontSize="small" /></a>
-        </div>
-      </header>
 
       <main id="main">
-        <section className="hero" aria-labelledby="hero-title">
-          <div className="hero__copy">
-            <p className="eyebrow"><span aria-hidden="true" /> COFFEESHOP’GA XUSH KELIBSIZ</p>
-            <h1 id="hero-title">Yaxshi kun <em>yaxshi qahvadan</em> boshlanadi.</h1>
-            <p className="hero__description">Bir piyola qahva, bir lahza xotirjamlik. Sevimli ta’mingizni kashf eting va kuningizga iliqlik qo‘shing.</p>
-            <a className="primary-link" href="#menu">Menyuni ko‘rish <ArrowForwardRoundedIcon fontSize="small" /></a>
-            <div className="hero__note"><span className="hero__note-icon"><LocalCafeOutlinedIcon /></span><span>Har bir lahzaga<br /><strong>bir oz iliqlik.</strong></span></div>
-          </div>
-          <div className="hero__visual">
-            <img src="/img/latte-pour.jpg" alt="Tayyorlanayotgan latte qahvasi" />
-            <div className="hero__visual-caption"><span>01 / COFFEE MOMENTS</span><span>Brewed with care.</span></div>
-          </div>
-        </section>
+
 
         <section className="menu-section" id="menu" aria-labelledby="menu-title">
           <div className="section-heading">
@@ -106,7 +80,6 @@ export default function HomePage() {
         </section>
       </main>
 
-      <footer className="site-footer"><div><strong>CoffeeShop<span>.</span></strong><p>Brewed with care.</p></div><a href="#top">Yuqoriga ↑</a></footer>
     </div>
   );
 }

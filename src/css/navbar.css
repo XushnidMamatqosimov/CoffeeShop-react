@@ -1,0 +1,19 @@
+.site-nav a.underline { color: #38271f; text-decoration: underline; text-underline-offset: 7px; }
+.user-avatar { width: 38px; height: 38px; border-radius: 50%; object-fit: cover; }
+.hero-signup { margin-top: 12px; padding: 10px 0; border: 0; background: none; color: #38271f; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; font-weight: 600; }
+.basket-frame { padding: 18px; gap: 14px; min-width: 0; }
+.all-check-box { display: flex; align-items: center; justify-content: space-between; }
+.orders-main-wrapper { max-height: 40vh; overflow-y: auto; }
+.basket-info-box { display: grid; grid-template-columns: 64px 1fr; gap: 14px; padding: 12px 0; border-bottom: 1px solid #e8ddd0; }
+.basket-info-box .product-img { width: 64px; height: 64px; border-radius: 8px; object-fit: cover; }
+.basket-info-box .product-price { margin: 4px 0; font-size: 13px; color: #795e4c; }
+.basket-info-box .col-2 { display: flex; align-items: center; gap: 10px; }
+.basket-info-box .remove, .basket-info-box .add { width: 32px; height: 32px; border: 1px solid #c9b8a8; border-radius: 8px; background: #fffdfa; cursor: pointer; }
+.basket-order p { margin: 6px 0; font-size: 14px; }
+.basket-order button { margin-top: 12px; }
+@media (max-width: 420px) { .header-auth .MuiButton-root { padding: 8px; font-size: 11px; } .header-auth .MuiIconButton-root { min-width: 38px; min-height: 38px; } }
+.auth-modal__layout { display: grid; grid-template-columns: 0.8fr 1fr; }
+.auth-modal__image { min-height: 100%; overflow: hidden; background: #38271f; }
+.auth-modal__image img { width: 100%; height: 100%; object-fit: cover; }
+.auth-modal__form { min-width: 0; padding-top: 12px; }
+@media (max-width: 600px) { .auth-modal__layout { display: block; } .auth-modal__image { display: none; } }

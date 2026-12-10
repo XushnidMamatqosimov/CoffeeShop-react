@@ -1,0 +1,27 @@
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { MemoryRouter, useLocation } from 'react-router-dom';
+import { Member } from '../../../lib/types/member';
+import { Order } from '../../../lib/types/order';
+import { GlobalContext } from '../../hooks/useGlobal';
+import OrderService from '../../service/OrderService';
+import Basket from './Basket';
+
+jest.mock('../../../lib/sweetAlert', () => ({ sweetErrorHandling: jest.fn().mockResolvedValue(undefined) }));
+
+test('successful checkout refreshes orderBuilder after clearing the basket and navigates to orders', async () => {
+  const order = jest.spyOn(OrderService.prototype, 'createOrder').mockResolvedValue({} as Order);
+  const onDeleteAll = jest.fn();
+  const setOrderBuilder = jest.fn();
+  const member = { _id: 'member-test' } as Member;
+  const item = { _id: 'p1', name: 'Coffee', quantity: 1, price: 10, image: 'x' };
+  function Location() { return <output data-testid="location">{useLocation().pathname}</output>; }
+  render(<MemoryRouter><GlobalContext.Provider value={{ authMember: member, setAuthMember: jest.fn(), orderBuilder: new Date(0), setOrderBuilder }}><Basket cardItems={[item]} onAdd={jest.fn()} onRemove={jest.fn()} onDelete={jest.fn()} onDeleteAll={onDeleteAll} /><Location /></GlobalContext.Provider></MemoryRouter>);
+  fireEvent.click(screen.getByRole('button', { name: 'Savatcha, 1 mahsulot' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Buyurtma berish' }));
+  await waitFor(() => expect(screen.getByTestId('location')).toHaveTextContent('/orders'));
+  expect(order).toHaveBeenCalledWith([item]);
+  expect(onDeleteAll).toHaveBeenCalledTimes(1);
+  expect(setOrderBuilder).toHaveBeenCalledWith(expect.any(Date));
+  expect(onDeleteAll.mock.invocationCallOrder[0]).toBeLessThan(setOrderBuilder.mock.invocationCallOrder[0]);
+  order.mockRestore();
+});

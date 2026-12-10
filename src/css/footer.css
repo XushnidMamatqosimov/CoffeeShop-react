@@ -1,0 +1,10 @@
+.footer-layout { display: block; }
+.footer-columns { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 44px; padding-bottom: 34px; }
+.footer-layout .foot-desc-txt, .footer-layout .find-us p { color: #e8ddd0; font-size: 13px; line-height: 1.7; max-width: 330px; }
+.footer-layout .foot-category-title { font-size: 14px; margin: 0 0 14px; color: #fffdfa; }
+.footer-layout .foot-category-link { display: flex; flex-direction: column; gap: 12px; }
+.footer-layout .foot-category-link a { font-size: 13px; color: #e8ddd0; text-decoration: none; }
+.footer-layout .foot-category-link a:hover { text-decoration: underline; }
+.footer-layout .copyright-txt { color: #e8ddd0; margin: 22px 0 0; }
+@media (max-width: 600px) { .footer-columns { grid-template-columns: 1fr; gap: 24px; } }
+.footer-logo { display: block; width: 155px; height: auto; filter: brightness(0) invert(1); }
