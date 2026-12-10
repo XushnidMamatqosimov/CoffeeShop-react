@@ -14,7 +14,7 @@ const http = axios as jest.Mocked<typeof axios>;
 const fixture = { _id: 'p1', productName: 'Fixture coffee', productCollection: 'DISH', productPrice: 12, productSize: 'LARGE', productViews: 9, productLikes: 4, isLiked: true, productImages: ['uploads/coffee.jpg'] };
 const drink = { ...fixture, _id: 'p2', productName: 'Fixture drink', productCollection: 'DRINKS', productVolume: 0.5, productImages: [] };
 function setup(data = [fixture, drink], path = '/products') {
-  http.get.mockResolvedValue({ data: { products: data } });
+  http.get.mockImplementation((url) => Promise.resolve({ data: url.includes('/member/coffeeshop') ? { memberNick: 'Fixture shop' } : url.includes('/product/all') ? { products: data } : { result: fixture } }));
   const store = configureStore({ reducer: { homePage: homePageReducer, productsPage: productsPageReducer, ordersPage: ordersPageReducer } });
   const onAdd = jest.fn();
   const view = render(<Provider store={store}><MemoryRouter initialEntries={[path]}><Route path="/products"><ProductsPage onAdd={onAdd} /></Route></MemoryRouter></Provider>);
@@ -39,8 +39,8 @@ test('initial inquiry, Redux data, cards, and basket payload match the reference
   expect(onAdd).toHaveBeenCalledWith({ _id: 'p1', quantity: 1, name: 'Fixture coffee', price: 12, image: 'uploads/coffee.jpg' });
   expect(screen.getByRole('heading', { name: 'CoffeeShop Menu' })).toBeInTheDocument();
   fireEvent.click(screen.getByRole('button', { name: 'Fixture coffee' }));
-  expect(screen.getByRole('heading', { name: 'Mahsulot tafsilotlari' })).toBeInTheDocument();
-  expect(http.get.mock.calls.every(([url]) => !url.includes('/product/p1'))).toBe(true);
+  expect(await screen.findByRole('heading', { name: 'Product Detail' })).toBeInTheDocument();
+  expect(http.get).toHaveBeenCalledWith('http://localhost:5001/product/p1', { withCredentials: true });
 });
 
 test('category and sorting controls preserve filters and reset page', async () => {
@@ -93,8 +93,8 @@ test('pagination requests previous and next pages; empty list displays original 
   await waitFor(() => expect(screen.getByText('Products are not available!')).toBeInTheDocument());
 });
 
-test('nested detail route renders the temporary shell without fetching product details', () => {
+test('nested detail route fetches the selected product', async () => {
   setup([], '/products/p1');
-  expect(screen.getByRole('heading', { name: 'Mahsulot tafsilotlari' })).toBeInTheDocument();
-  expect(http.get).not.toHaveBeenCalled();
+  expect(await screen.findByRole('heading', { name: 'Product Detail' })).toBeInTheDocument();
+  expect(http.get).toHaveBeenCalledWith('http://localhost:5001/product/p1', { withCredentials: true });
 });

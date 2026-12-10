@@ -35,7 +35,7 @@ beforeEach(() => {
   (sweetTopSuccessAlert as jest.Mock).mockResolvedValue(undefined);
   Object.defineProperty(window, 'matchMedia', { writable: true, value: jest.fn().mockImplementation((query: string) => ({ matches: false, media: query, onchange: null, addListener: jest.fn(), removeListener: jest.fn(), addEventListener: jest.fn(), removeEventListener: jest.fn(), dispatchEvent: jest.fn() })) });
   mockCookies.mockImplementation(() => ({ get: jest.fn().mockReturnValue('test-cookie') } as unknown as Cookies));
-  mockedAxios.get.mockImplementation((url) => Promise.resolve({ data: url.includes('/member/top-users') ? [] : { products: [product] } }));
+  mockedAxios.get.mockImplementation((url) => Promise.resolve({ data: url.includes('/member/top-users') ? [] : url.includes('/member/coffeeshop') ? { memberNick: 'Test shop' } : url.includes('/product/') && !url.includes('/product/all') ? { result: product } : { products: [product] } }));
 });
 afterEach(() => jest.restoreAllMocks());
 
@@ -112,10 +112,10 @@ test('signed-in order navigation loads the correct backend status', async () => 
   renderApp();
   fireEvent.click(screen.getByRole('link', { name: 'Buyurtmalar' }));
   expect(await screen.findByRole('heading', { name: 'Buyurtmalarim' })).toBeInTheDocument();
-  expect(await screen.findByText('Bu holatda buyurtmalar mavjud emas.')).toBeInTheDocument();
-  fireEvent.click(screen.getByRole('button', { name: 'Jarayonda' }));
-  expect(mockedAxios.get).toHaveBeenCalledWith('http://localhost:5001/order/getAll?page=1&limit=20&orderStatus=PROCESS', { withCredentials: true });
-  expect(await screen.findByText('Bu holatda buyurtmalar mavjud emas.')).toBeInTheDocument();
+  expect(await screen.findByText('No paused orders')).toBeInTheDocument();
+  fireEvent.click(screen.getByRole('tab', { name: 'PROCESS ORDERS' }));
+  expect(mockedAxios.get).toHaveBeenCalledWith('http://localhost:5001/order/getAll?page=1&limit=5&orderStatus=PROCESS', { withCredentials: true });
+  expect(await screen.findByText('No orders in process')).toBeInTheDocument();
 });
 
 test('protected page redirects signed-out users home', async () => {
@@ -166,10 +166,23 @@ test('routes use the appropriate navbar, nested product shell and shared footer'
   expect((await screen.findAllByText('Cappuccino')).length).toBeGreaterThan(0);
 });
 
-test('nested product route and divider retain the original layout', () => {
+test('nested product route and divider retain the original layout', async () => {
   renderApp('/products/example');
-  expect(screen.getByRole('heading', { name: 'Mahsulot tafsilotlari' })).toBeInTheDocument();
+  expect(await screen.findByRole('heading', { name: 'Product Detail' })).toBeInTheDocument();
   expect(document.querySelector('footer .divider')).toBeInTheDocument();
+});
+
+test('detail page adds the product to the existing app basket without another view request', async () => {
+  const withImage = { ...product, productImages: ['uploads/coffee.jpg'] };
+  mockedAxios.get.mockImplementation((url) => Promise.resolve({ data: url.includes('/member/coffeeshop') ? { memberNick: 'Test shop' } : { result: withImage } }));
+  renderApp('/products/coffee-1');
+  await screen.findByText('Test shop');
+  const add = screen.getByRole('button', { name: 'Add To Basket' });
+  fireEvent.click(add);
+  fireEvent.click(add);
+  expect(JSON.parse(localStorage.getItem('cardData') || 'null')).toEqual([{ _id: 'coffee-1', quantity: 2, name: 'Cappuccino', price: 12, image: 'uploads/coffee.jpg' }]);
+  expect(screen.getByRole('button', { name: 'Savatcha, 1 mahsulot' })).toBeInTheDocument();
+  expect(mockedAxios.get.mock.calls.filter(([url]) => url.endsWith('/product/coffee-1'))).toHaveLength(1);
 });
 
 test('catalog adds to the app basket and persists repeated additions without navigating', async () => {
@@ -247,7 +260,7 @@ test('successful order clears the basket and opens orders', async () => {
   fireEvent.click(screen.getByRole('button', { name: 'Savatcha, 1 mahsulot' }));
   fireEvent.click(screen.getByRole('button', { name: 'Buyurtma berish' }));
   expect(await screen.findByRole('heading', { name: 'Buyurtmalarim' })).toBeInTheDocument();
-  expect(await screen.findByText('Bu holatda buyurtmalar mavjud emas.')).toBeInTheDocument();
+  expect(await screen.findByText('No paused orders')).toBeInTheDocument();
   expect(mockedAxios.post).toHaveBeenCalledWith('http://localhost:5001/order/create', [{ productId: 'p1', itemPrice: 10, itemQuantity: 1 }], { withCredentials: true });
   expect(localStorage.getItem('cardData')).toBeNull();
 });
