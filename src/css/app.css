@@ -1,0 +1,73 @@
+:root {
+  --coffee-espresso: #38271f;
+  --coffee-caramel: #b77945;
+  --coffee-cream: #f7f3ed;
+  --coffee-oat: #e8ddd0;
+  --coffee-paper: #fffdfa;
+  --coffee-success: #456b55;
+  --coffee-warning: #94601f;
+  --coffee-error: #a94442;
+  --coffee-text-secondary: #795e4c;
+  --coffee-border: #c9b8a8;
+  --coffee-info: #375c80;
+  --motion-fast: 150ms;
+  --motion-normal: 250ms;
+  --motion-section: 400ms;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+#root {
+  min-height: 100vh;
+}
+
+img {
+  max-width: 100%;
+}
+
+a {
+  color: inherit;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+}
+
+:focus-visible {
+  outline: 3px solid var(--coffee-info);
+  outline-offset: 3px;
+}
+
+::selection {
+  background: var(--coffee-oat);
+  color: var(--coffee-espresso);
+}
+
+code {
+  font-family: source-code-pro, Menlo, Monaco, Consolas, "Courier New", monospace;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}
