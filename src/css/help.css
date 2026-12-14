@@ -1,0 +1,36 @@
+.help-page { min-height: 65vh; padding: clamp(46px, 6vw, 80px) 0 90px; background: var(--coffee-cream); color: var(--coffee-espresso); }
+.help-page .help-container { max-width: 1100px; }
+.help-page .help-heading { margin-bottom: 32px; }
+.help-page .help-heading p { margin: 0 0 10px; color: var(--coffee-text-secondary); font-size: 11px; font-weight: 700; letter-spacing: .16em; }
+.help-page .help-heading h1 { margin: 0 0 12px; font: 500 clamp(38px, 5vw, 56px)/1.12 'Playfair Display', Georgia, serif; }
+.help-page .help-heading span { color: var(--coffee-text-secondary); line-height: 1.6; }
+.help-page .help-menu { border-bottom: 1px solid var(--coffee-border); }
+.help-page .table_list .MuiTab-root { min-width: 0; min-height: 56px; padding: 12px 8px; color: var(--coffee-text-secondary); font-weight: 700; }
+.help-page .table_list .MuiTab-root.Mui-selected { color: var(--coffee-espresso); }
+.help-page .table_list .MuiTabs-indicator { background: var(--coffee-caramel); }
+.help-page .help-main-content { min-width: 0; }
+.help-page .help-main-content > .MuiTabPanel-root { padding: 28px 0 0; }
+.help-page .rules-box, .help-page .admin-letter-box { padding: clamp(22px, 4vw, 42px); border: 1px solid var(--coffee-border); border-radius: 9px; background: var(--coffee-paper); box-shadow: 0 7px 22px rgba(56,39,31,.05); }
+.help-page .rules-frame, .help-page .admin-letter-container { width: 100%; }
+.help-page h2 { margin: 0 0 16px; color: var(--coffee-espresso); font: 500 clamp(25px, 3vw, 34px)/1.2 'Playfair Display', Georgia, serif; }
+.help-page .help-notice, .help-page .admin-letter-frame > p { margin: 0; color: var(--coffee-text-secondary); line-height: 1.65; }
+.help-page .help-notice { font-size: 13px; }
+.help-page .term-item { margin: 0; padding: 20px 0; border-bottom: 1px solid var(--coffee-oat); line-height: 1.7; }
+.help-page .term-item:last-child { padding-bottom: 0; border-bottom: 0; }
+.help-page .accordion-menu { gap: 10px; }
+.help-page .accordion-menu .MuiAccordion-root { margin: 0; border: 1px solid var(--coffee-border); border-radius: 8px; background: var(--coffee-paper); }
+.help-page .accordion-menu .MuiAccordion-root::before { display: none; }
+.help-page .accordion-menu .MuiAccordionSummary-root { min-height: 58px; padding: 0 20px; }
+.help-page .accordion-menu .MuiAccordionSummary-content { min-width: 0; color: var(--coffee-espresso); font-weight: 600; }
+.help-page .accordion-menu .MuiAccordionDetails-root { padding: 0 20px 20px; color: var(--coffee-text-secondary); overflow-wrap: anywhere; }
+.help-page .admin-letter-container { gap: 14px; }
+.help-page .admin-letter-frame { display: flex; flex-direction: column; }
+.help-page .admin-input-box { display: flex; flex-direction: column; gap: 8px; margin-top: 20px; }
+.help-page .admin-input-box label { color: var(--coffee-espresso); font-size: 14px; font-weight: 700; }
+.help-page .admin-input-box input, .help-page .admin-input-box textarea { width: 100%; min-width: 0; padding: 13px 14px; border: 1px solid var(--coffee-border); border-radius: 5px; background: var(--coffee-paper); color: var(--coffee-espresso); }
+.help-page .admin-input-box input { min-height: 48px; }
+.help-page .admin-input-box textarea { min-height: 140px; resize: vertical; }
+.help-page .admin-input-box input:focus, .help-page .admin-input-box textarea:focus { border-color: var(--coffee-caramel); outline: 2px solid var(--coffee-caramel); outline-offset: 1px; }
+.help-page .help-send { display: flex; justify-content: flex-end; margin-top: 24px; }
+.help-page .help-send .MuiButton-root { min-width: 116px; min-height: 44px; }
+@media (max-width: 600px) { .help-page .help-heading { margin-bottom: 24px; } .help-page .table_list .MuiTab-root { font-size: 12px; } .help-page .help-send .MuiButton-root { width: 100%; } }

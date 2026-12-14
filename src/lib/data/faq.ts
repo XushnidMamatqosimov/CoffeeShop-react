@@ -1,11 +1,11 @@
 export const faq = [
   {
     question: "How do I place an order?",
-    answer: "Choose products, add them to your basket, and place your order.",
+    answer: "Choose products, add them to your basket, sign in, and place your order.",
   },
   {
     question: "How long does delivery take?",
-    answer: "Delivery time can vary by location and availability.",
+    answer: "Delivery time can vary by location and availability; this demonstration does not guarantee a delivery time.",
   },
   {
     question: "How is my information used?",
@@ -13,14 +13,14 @@ export const faq = [
   },
   {
     question: "What should I do if my account is blocked?",
-    answer: "Contact CoffeeShop for help with your account status.",
+    answer: "A blocked account may require assistance from the platform administrator. The contact form is not connected.",
   },
   {
     question: "How can I cancel an order?",
-    answer: "Contact CoffeeShop to ask about an order and the options available for its current status.",
+    answer: "Open the Orders page and use Cancel for an order awaiting demo payment.",
   },
   {
-    question: "What is this platform?",
-    answer: "CoffeeShop is an online ordering application for browsing products and placing orders.",
+    question: "Who developed this platform?",
+    answer: "Developer information has not been configured for this demonstration.",
   },
 ];
