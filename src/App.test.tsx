@@ -10,12 +10,12 @@ import { store } from './app/store';
 import theme from './app/MaterailTheme';
 import ContextProvider from './app/context/ContextProvider';
 import App from './App';
-import { sweetErrorHandling, sweetTopSuccessAlert } from './lib/sweetAlert';
+import { sweetErrorHandling, sweetTopSuccessAlert, sweetTopSmallSuccessAlert } from './lib/sweetAlert';
 import { setPopularDishes, setNewDishes, setTopUsers } from './app/screen/homePage/slice';
 import { setProducts } from './app/screen/productsPage/slice';
 
 jest.mock('axios');
-jest.mock('./lib/sweetAlert', () => ({ sweetErrorHandling: jest.fn(), sweetTopSuccessAlert: jest.fn() }));
+jest.mock('./lib/sweetAlert', () => ({ sweetErrorHandling: jest.fn(), sweetTopSuccessAlert: jest.fn(), sweetTopSmallSuccessAlert: jest.fn() }));
 jest.mock('universal-cookie', () => jest.fn());
 const mockedAxios = axios as jest.Mocked<typeof axios>;
 const mockCookies = Cookies as jest.MockedClass<typeof Cookies>;
@@ -33,6 +33,7 @@ beforeEach(() => {
   store.dispatch(setProducts([]));
   (sweetErrorHandling as jest.Mock).mockResolvedValue(undefined);
   (sweetTopSuccessAlert as jest.Mock).mockResolvedValue(undefined);
+  (sweetTopSmallSuccessAlert as jest.Mock).mockResolvedValue(undefined);
   Object.defineProperty(window, 'matchMedia', { writable: true, value: jest.fn().mockImplementation((query: string) => ({ matches: false, media: query, onchange: null, addListener: jest.fn(), removeListener: jest.fn(), addEventListener: jest.fn(), removeEventListener: jest.fn(), dispatchEvent: jest.fn() })) });
   mockCookies.mockImplementation(() => ({ get: jest.fn().mockReturnValue('test-cookie') } as unknown as Cookies));
   mockedAxios.get.mockImplementation((url) => Promise.resolve({ data: url.includes('/member/top-users') ? [] : url.includes('/member/coffeeshop') ? { memberNick: 'Test shop' } : url.includes('/product/') && !url.includes('/product/all') ? { result: product } : { products: [product] } }));
@@ -68,7 +69,7 @@ test('login submits credentials, shows member navigation, opens profile and logs
   expect(localStorage.getItem('memberData')).not.toContain('never-store');
   fireEvent.click(screen.getByRole('link', { name: 'Mening profilim' }));
   expect(await screen.findByRole('heading', { name: 'Mening profilim' })).toBeInTheDocument();
-  expect(screen.getByText('12345')).toBeInTheDocument();
+  expect(screen.getByRole('textbox', { name: 'Phone' })).toHaveValue('12345');
   fireEvent.click(screen.getByRole('button', { name: 'Hisob menyusi' }));
   fireEvent.click(screen.getByRole('menuitem', { name: 'Chiqish' }));
   expect(await screen.findByRole('button', { name: 'Kirish' })).toBeInTheDocument();
@@ -122,6 +123,23 @@ test('protected page redirects signed-out users home', async () => {
   renderApp('/member-page');
   expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Yaxshi kun');
   expect((await screen.findAllByText('Cappuccino')).length).toBeGreaterThan(0);
+});
+
+test('profile save updates navbar and persists the confirmed member across a fresh app render', async () => {
+  const initial = { _id: 'member-1', memberNick: 'Coffee User', memberPhone: '12345', memberType: 'USER', memberAddress: '', memberDesc: '' };
+  const updated = { ...initial, memberNick: 'Updated User', memberImage: 'uploads/updated.png' };
+  localStorage.setItem('memberData', JSON.stringify(initial));
+  (axios as jest.MockedFunction<typeof axios>).mockResolvedValueOnce({ data: updated });
+  const view = renderApp('/member-page');
+  fireEvent.change(screen.getByRole('textbox', { name: 'Username' }), { target: { value: 'Updated User' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Save Changes' }));
+  expect(await screen.findByAltText('Updated User profili')).toHaveAttribute('src', 'http://localhost:5001/uploads/updated.png');
+  expect(screen.getByAltText('Member profile')).toHaveAttribute('src', 'http://localhost:5001/uploads/updated.png');
+  expect(JSON.parse(localStorage.getItem('memberData') || '{}').memberNick).toBe('Updated User');
+  view.unmount();
+  renderApp('/member-page');
+  expect(screen.getByRole('textbox', { name: 'Username' })).toHaveValue('Updated User');
+  expect(screen.getByAltText('Updated User profili')).toHaveAttribute('src', 'http://localhost:5001/uploads/updated.png');
 });
 
 test('home page shows no-data states when requests fail', async () => {

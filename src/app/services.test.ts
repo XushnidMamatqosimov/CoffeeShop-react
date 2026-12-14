@@ -9,7 +9,7 @@ jest.mock("axios");
 const http = axios as jest.Mocked<typeof axios>;
 const request = axios as jest.MockedFunction<typeof axios>;
 const base = "http://localhost:5001";
-const safeMember = { _id: "member-1", memberNick: "User" };
+const safeMember = { _id: "member-1", memberNick: "User", memberPhone: "123" };
 const unsafeMember = { ...safeMember, memberPassword: "secret", accessToken: "nested-token" };
 const product = { _id: "product-1", productViews: 10, productLikes: 3, isLiked: true };
 const order = { _id: "order-1" };
