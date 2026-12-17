@@ -1,0 +1,9 @@
+# F21 implementation report
+
+The existing React, Router, Redux, Context and service architecture remains in place. The home page is now organized as navigation, hero, CoffeeShop Experience, Best Seller, New Menu, Coffee Experience, Top Customers, Upcoming Events, Iconic Coffee Brands and footer. The home section components and existing API inquiries are reused. Product cards use the existing option and basket helpers, link to detail for multiple choices, and update both home collections from a backend-confirmed Like response. Home lists refetch on member changes and distinguish loading, error and empty states. Event content is expressly identified as sample content. Help hashes now select the matching existing tab.
+
+Best Seller remains sorted by `productViews`, labeled “Most viewed favorites”; no sales ranking is inferred. The backend `GetTopUsers` sorts active members by `memberPoints` descending (minimum one point). Only nickname, image and returned points are shown. No backend files or database records were modified.
+
+Changed for F21: `src/app/App.tsx`, shared `components/headers/{HomeNavbar,index}.tsx`, `components/footer/index.tsx`, `screen/helpPage/index.tsx` and its test, home `index`, `slice`, `Statistics`, `PopularDishes`, `NewDishes`, `Advertisement`, `ActiveUsers`, `Events`, new `ProductCard` and `Brands`, new product card and navigation tests, `css/{home,navbar,footer}.css`, two local photos under `public/img/f21`, and these reports. Existing uncommitted F20 changes were retained.
+
+A mobile navigation toggle, responsive grids and reduced-motion-compatible transitions are implemented. Visual, live backend and keyboard verification remain blocked as described in TEST_RESULTS. The inherited F20 test suite was already failing before this redesign; failures remain and cannot be considered resolved.

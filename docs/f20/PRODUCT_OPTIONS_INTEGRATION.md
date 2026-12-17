@@ -1,0 +1,5 @@
+# Product options integration
+
+Enums match current backend categories, sizes and types. `productOptions.ts` resolves stock using shared product inventory or per-option inventory; the detail page shows backend option sizes and coffee/tea types, disables unsupported or unavailable combinations, auto-selects only unambiguous values, and uses the option ID and price. Catalog quick-add selects only a sole orderable option; multiple options navigate to detail. A product with no variants uses its existing parent price and stock. Legacy categories are displayed as returned, not remapped. Category-incompatible old option types cannot be ordered through these controls and need administrator review.
+
+The backend remains authoritative at checkout. Basket stock data is a cached observation and can become stale. The backend currently checks but does not reserve or deduct inventory; concurrent orders can oversell. This work does not implement inventory migration. Option UI, accessibility and interactions have not been verified in a real browser.

@@ -59,12 +59,12 @@ export default function OrdersPage() {
   const handleChange = (_event: SyntheticEvent, newValue: string) => setValue(newValue);
   if (!authMember) return <Redirect to="/" />;
   const requestState = (key: 'paused' | 'process' | 'finished'): RequestState => requests.memberId === memberId ? requests[key] : 'loading';
-  const pendingPanel = (key: 'paused' | 'process' | 'finished', tab: string) => <TabPanel value={tab} className="orders-tab-panel">{requestState(key) === 'error' ? <p className="orders-error" role="alert">Buyurtmalarni yuklab bo‘lmadi.</p> : <p className="orders-loading" role="status">Buyurtmalar yuklanmoqda...</p>}</TabPanel>;
+  const pendingPanel = (key: 'paused' | 'process' | 'finished', tab: string) => <TabPanel value={tab} className="orders-tab-panel">{requestState(key) === 'error' ? <p className="orders-error" role="alert">Unable to load orders. Please try again.</p> : <p className="orders-loading" role="status">Loading orders...</p>}</TabPanel>;
   const avatar = authMember.memberImage ? `${serverApi}/${authMember.memberImage.replace(/^\/+/, '')}` : '/icons/default-user.svg';
 
   return <main className="order-page"><Container className="order-container">
-    <Stack className="order-left"><p className="order-kicker">MENING HISOBIM</p><h1>Buyurtmalarim</h1><TabContext value={value}>
-      <Box className="order-nav-frame"><Tabs value={value} onChange={handleChange} variant="fullWidth" aria-label="Order statuses" className="table_list"><Tab label="PAUSED ORDERS" value="1" /><Tab label="PROCESS ORDERS" value="2" /><Tab label="FINISHED ORDERS" value="3" /></Tabs></Box>
+    <Stack className="order-left"><p className="order-kicker">MY ACCOUNT</p><h1>My Orders</h1><TabContext value={value}>
+      <Box className="order-nav-frame"><Tabs value={value} onChange={handleChange} variant="fullWidth" aria-label="Order statuses" className="table_list"><Tab label="PENDING" value="1" /><Tab label="PROCESSING" value="2" /><Tab label="COMPLETED" value="3" /></Tabs></Box>
       <Stack className="order-main-content">
         {requestState('paused') === 'ready' ? <PausedOrders setValue={setValue} /> : pendingPanel('paused', '1')}
         {requestState('process') === 'ready' ? <ProcessOrders setValue={setValue} /> : pendingPanel('process', '2')}
@@ -75,7 +75,7 @@ export default function OrdersPage() {
       <Box className="order-user-img"><img src={avatar} alt="Member profile" className="order-user-avatar" /><span className="order-user-icon-box" aria-hidden="true">{authMember.memberType === MemberType.COFFEESHOP ? <StorefrontOutlinedIcon /> : <PersonOutlineIcon />}</span></Box>
       <strong>{authMember.memberNick}</strong><span>{authMember.memberType}</span>
       </Box><div className="order-address"><LocationOnIcon aria-hidden="true" /><span>{authMember.memberAddress || 'No Address'}</span></div></Box>
-      <Box className="order-payment-box"><h2>Demo Payment</h2><p>This is a simulated payment. No real money will be charged.</p><div className="demo-payment-fields"><label>Card number<input value="**** **** **** 0000" readOnly /></label><div><label>Expiration<input value="MM / YY" readOnly /></label><label>CVV<input value="***" readOnly /></label></div><label>Cardholder<input value="Demo Customer" readOnly /></label></div></Box>
+      <Box className="order-payment-box"><h2>Demo Payment</h2><p>This is a simulated payment. No real money will be charged.</p></Box>
     </Stack>
   </Container></main>;
 }

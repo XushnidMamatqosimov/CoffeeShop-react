@@ -20,11 +20,11 @@ const timestamp = "2026-01-01T00:00:00.000Z" as unknown as Date;
 const product: Product = {
   _id: "test-product",
   productStatus: ProductStatus.PROSSESS,
-  productCollection: ProductCollection.DRINKS,
+  productCollection: ProductCollection.DRINK,
   productName: "Test product",
   productPrice: 10,
   productCount: 3,
-  productSize: ProductSize.NORMAL,
+  productSize: ProductSize.REGULAR,
   productImages: [],
   productViews: 12,
   productLikes: 4,

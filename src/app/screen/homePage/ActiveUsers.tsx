@@ -1,22 +1,7 @@
-import { Box, Container, Stack } from '@mui/material';
-import { AspectRatio, Card, CardOverflow, Typography } from '@mui/joy';
-import { CssVarsProvider } from '@mui/joy/styles';
-import { createSelector } from '@reduxjs/toolkit';
 import { useSelector } from 'react-redux';
 import { rethrieveTopUsers } from './selector';
 import { serverApi } from '../../../lib/config';
-
-const topUsersRetriever = createSelector(rethrieveTopUsers, (topUsers) => ({ topUsers }));
-
-export default function ActiveUsers() {
-  const { topUsers } = useSelector(topUsersRetriever);
-  return <section className="active-users-frame" aria-labelledby="active-users-title"><Container><Stack className="main">
-    <h2 className="category-title" id="active-users-title">Active Users</h2>
-    <Stack className="cards-frame"><CssVarsProvider>
-      {topUsers.length ? topUsers.map((member) => {
-        const memberImage = member.memberImage ? `${serverApi}/${member.memberImage.replace(/^\/+/, '')}` : '/icons/default-user.svg';
-        return <Card key={member._id} variant="outlined" className="card"><CardOverflow><AspectRatio ratio="1"><img src={memberImage} alt={member.memberNick} loading="lazy" /></AspectRatio></CardOverflow><Typography className="member-nickname">{member.memberNick}</Typography></Card>;
-      }) : <Box className="no-data">No Active Users!</Box>}
-    </CssVarsProvider></Stack>
-  </Stack></Container></section>;
+export default function ActiveUsers({ status = 'ready' }: { status?: string }) {
+  const members = useSelector(rethrieveTopUsers);
+  return <section className="home-section community-section" aria-labelledby="community-title"><div className="home-container"><div className="home-section-heading"><div><p className="home-eyebrow">OUR COFFEE COMMUNITY</p><h2 id="community-title">Top Customers<span className="heading-dot">.</span></h2><p>Meet the members who make our coffee community special.</p></div><span className="community-note">GOOD COFFEE, BETTER TOGETHER</span></div><div className="community-grid">{status === 'loading' ? <p className="home-empty" role="status">Loading customers...</p> : status === 'error' ? <p className="home-empty" role="alert">Unable to load customers.</p> : members.length ? members.map(member => <article className="community-card" key={member._id}><img src={member.memberImage ? `${serverApi}/${member.memberImage.replace(/^\/+/, '')}` : '/icons/default-user.svg'} onError={event => { event.currentTarget.onerror = null; event.currentTarget.src = '/icons/default-user.svg'; }} alt="" loading="lazy" /><h3>{member.memberNick}</h3>{typeof member.memberPoints === 'number' && <p>{member.memberPoints} points</p>}</article>) : <p className="home-empty">No top customers to show yet.</p>}</div></div></section>;
 }

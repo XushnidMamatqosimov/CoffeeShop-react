@@ -1,0 +1,7 @@
+# F20 implementation report
+
+This is a partial synchronization, not a completed end-to-end certification. Source changes cover English labels, backend enums/types, product option selection, option-aware basket and order payloads, order snapshots, engagement endpoint use on detail, cached-session validation, and navigation. See the other F20 reports for contracts, blocked checks and known gaps.
+
+Modified source groups: `src/app/App.tsx`, `components/{auth,footer,headers}`, `context/ContextProvider.tsx`, `hooks/useBasket.ts`, screens under `helpPage`, `homePage`, `ordersPage`, `productsPage`, `userPape`, `service/{MemberService,ProductService,OrderService}.ts`, `src/lib/{enums/productEnum.ts,types/order.ts,types/product.ts,types/search.ts,productOptions.ts}`, and `src/css/products.css`. Existing fixture enum references were updated in home, store and service tests; focused tests were added for basket and option logic. Consult `git diff` and `git status` for the exact current file list. No backend source, database content, dependency versions, commits or deployment were changed.
+
+Remaining frontend work includes reconciling the existing suite with changed UI/contracts and investigating every failure; completing all loading/error states, consistent currency, cross-slice engagement synchronization, complete expired-session handling and responsive/keyboard verification. Existing failures mean this work must not be represented as fully synchronized.

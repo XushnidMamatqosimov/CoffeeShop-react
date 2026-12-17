@@ -26,7 +26,7 @@ export default function AuthenticationModal({ signupOpen, loginOpen, handleSignu
   async function handleSubmit(event: FormEvent<HTMLFormElement>, signup: boolean) {
     event.preventDefault();
     if (!memberNick.trim() || !memberPassword.trim() || (signup && !memberPhone.trim())) {
-      setError('Barcha maydonlarni to‘ldiring.');
+      setError('Please complete all required fields.');
       return;
     }
     setLoading(true);
@@ -51,16 +51,16 @@ export default function AuthenticationModal({ signupOpen, loginOpen, handleSignu
     const close = signup ? handleSignupClose : handleLoginClose;
     return <Dialog open={signup ? signupOpen : loginOpen} onClose={loading ? undefined : close} fullWidth maxWidth="sm" aria-labelledby={`${id}-title`}>
       <div className="auth-modal__layout"><div className="auth-modal__image" aria-hidden="true"><img src="/img/latte-pour.jpg" alt="" /></div><div className="auth-modal__form">
-      <DialogTitle id={`${id}-title`}>{signup ? 'Ro‘yxatdan o‘tish' : 'Hisobga kirish'}</DialogTitle>
+      <DialogTitle id={`${id}-title`}>{signup ? 'Sign Up' : 'Sign In'}</DialogTitle>
       <form onSubmit={(event) => handleSubmit(event, signup)}>
         <DialogContent className="auth-dialog__content">
-          <p className="auth-dialog__intro">{signup ? 'CoffeeShop hisobingizni yarating.' : 'CoffeeShop hisobingizga xush kelibsiz.'}</p>
+          <p className="auth-dialog__intro">{signup ? 'Create your CoffeeShop account.' : 'Welcome back to CoffeeShop.'}</p>
           {error && <Alert severity="error" role="alert">{error}</Alert>}
-          <TextField id={`${id}-username`} autoFocus fullWidth required label="Foydalanuvchi nomi" value={memberNick} onChange={(event) => setMemberNick(event.target.value)} autoComplete="username" />
-          {signup && <TextField id="signup-phone" fullWidth required label="Telefon raqami" type="tel" value={memberPhone} onChange={(event) => setMemberPhone(event.target.value)} autoComplete="tel" />}
-          <TextField id={`${id}-password`} fullWidth required label="Parol" type="password" value={memberPassword} onChange={(event) => setMemberPassword(event.target.value)} autoComplete={signup ? 'new-password' : 'current-password'} />
+          <TextField id={`${id}-username`} autoFocus fullWidth required label="Username" value={memberNick} onChange={(event) => setMemberNick(event.target.value)} autoComplete="username" />
+          {signup && <TextField id="signup-phone" fullWidth required label="Phone number" type="tel" value={memberPhone} onChange={(event) => setMemberPhone(event.target.value)} autoComplete="tel" />}
+          <TextField id={`${id}-password`} fullWidth required label="Password" type="password" value={memberPassword} onChange={(event) => setMemberPassword(event.target.value)} autoComplete={signup ? 'new-password' : 'current-password'} />
         </DialogContent>
-        <DialogActions className="auth-dialog__actions"><Button type="submit" variant="contained" fullWidth disabled={loading}>{loading ? 'Kutilmoqda...' : signup ? 'Ro‘yxatdan o‘tish' : 'Kirish'}</Button><Button type="button" onClick={close} disabled={loading}>Yopish</Button></DialogActions>
+        <DialogActions className="auth-dialog__actions"><Button type="submit" variant="contained" fullWidth disabled={loading}>{loading ? 'Please wait...' : signup ? 'Sign Up' : 'Sign In'}</Button><Button type="button" onClick={close} disabled={loading}>Close</Button></DialogActions>
       </form>
       </div></div>
     </Dialog>;

@@ -82,8 +82,8 @@ test('approved size rule shows drink volume and non-drink size without undefined
   const store = createTestStore();
   // JSON API timestamps are strings although the inherited interface declares Date.
   const date = '2026-01-01T00:00:00.000Z' as unknown as Date;
-  const product: Product = { _id: 'drink', productName: 'Drink fixture', productCollection: ProductCollection.DRINKS, productStatus: ProductStatus.PROSSESS, productSize: ProductSize.NORMAL, productVolume: 0.5, productPrice: 4, productCount: 1, productViews: 1, productImages: [], createdAt: date, updatedAt: date };
-  store.dispatch(setNewDishes([product, { ...product, _id: 'dish', productName: 'Dish fixture', productCollection: ProductCollection.DISH, productSize: ProductSize.LARGE }, { ...product, _id: 'no-volume', productName: 'No volume fixture', productVolume: undefined }]));
+  const product: Product = { _id: 'drink', productName: 'Drink fixture', productCollection: ProductCollection.DRINK, productStatus: ProductStatus.PROSSESS, productSize: ProductSize.REGULAR, productVolume: 0.5, productPrice: 4, productCount: 1, productViews: 1, productImages: [], createdAt: date, updatedAt: date };
+  store.dispatch(setNewDishes([product, { ...product, _id: 'dish', productName: 'Dish fixture', productCollection: ProductCollection.CAKE, productSize: ProductSize.LARGE }, { ...product, _id: 'no-volume', productName: 'No volume fixture', productVolume: undefined }]));
   const { container } = render(<Provider store={store}><NewDishes /></Provider>);
   const cards = Array.from(container.querySelectorAll('.card'));
   expect(within(cards[0] as HTMLElement).getByText('0.5L')).toBeInTheDocument();

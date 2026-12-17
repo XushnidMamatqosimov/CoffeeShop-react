@@ -91,3 +91,7 @@
   .products-page .chosen-product .swiper-area, .products-page .chosen-product .product-image-empty { height: clamp(300px, 85vw, 430px); }
   .products-page .chosen-product .button-box .MuiButton-root { width: 100%; }
 }
+
+.chosen-product-info .info-box h2 { font-size: 1rem; margin: 1rem 0 0.5rem; }
+.chosen-product-info .info-box button { margin: 0.2rem; }
+.chosen-product-info .info-box { min-width: 0; }

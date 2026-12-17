@@ -1,0 +1,5 @@
+# Basket and order integration
+
+Basket identity combines product and option IDs; updates are functional and persist to `cardData`. New entries retain option size, type, price and a stock pool key; quantities across shared options are limited by the last observed stock. Older entries without the selection marker remain visible but must be removed and selected again before checkout. Invalid stored JSON no longer crashes the hook. The basket shows a $5 delivery estimate below $100 and tells customers the server confirms pricing and availability. Order requests contain product ID, optional variant ID and quantity only. Basket clearing occurs only after a successful response.
+
+Order item screens show snapshot product name, size, type, price and quantity, falling back to current product name for old records lacking a snapshot. Processing order date uses the saved timestamp. Demo payment advances the supported transition and requests no real payment details. Payco and KakaoPay integrations are not implemented. Canceled orders do not currently have their own customer tab. End-to-end order and historical snapshot checks require an isolated database and remain BLOCKED.

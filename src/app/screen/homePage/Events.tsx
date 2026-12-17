@@ -1,57 +1,12 @@
-import { useEffect, useRef, useState } from 'react';
-import { Box, Container, Stack } from '@mui/material';
-import useMediaQuery from '@mui/material/useMediaQuery';
 import KeyboardArrowLeftIcon from '@mui/icons-material/KeyboardArrowLeft';
 import KeyboardArrowRightIcon from '@mui/icons-material/KeyboardArrowRight';
-import RecordVoiceOverOutlinedIcon from '@mui/icons-material/RecordVoiceOverOutlined';
-import EventOutlinedIcon from '@mui/icons-material/EventOutlined';
-import LocationOnOutlinedIcon from '@mui/icons-material/LocationOnOutlined';
-import SwiperCore from 'swiper';
-import type { Swiper as SwiperInstance } from 'swiper';
-import { Autoplay, Navigation, Pagination, A11y } from 'swiper/modules';
+import { A11y, Navigation, Pagination } from 'swiper/modules';
 import { Swiper, SwiperSlide } from 'swiper/react';
 import 'swiper/css';
 import 'swiper/css/navigation';
 import 'swiper/css/pagination';
 import { plans } from '../../../lib/data/plans';
-
-SwiperCore.use([Autoplay, Navigation, Pagination, A11y]);
-
-export default function Events() {
-  const reducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)', { noSsr: true });
-  const swiperRef = useRef<SwiperInstance | null>(null);
-  const [playing, setPlaying] = useState(!reducedMotion);
-
-  useEffect(() => {
-    if (reducedMotion) { swiperRef.current?.autoplay.stop(); setPlaying(false); }
-  }, [reducedMotion]);
-
-  function toggleAutoplay() {
-    const swiper = swiperRef.current;
-    if (!swiper) return;
-    if (playing) swiper.autoplay.stop(); else swiper.autoplay.start();
-    setPlaying(!playing);
-  }
-
-  return <section className="events-frame" aria-labelledby="events-title"><Container><Stack className="events-main">
-    <Box className="events-text"><h2 className="category-title" id="events-title">Events</h2><p>Namuna ma’lumotlari — tasdiqlangan tadbirlar emas.</p></Box>
-    <Swiper className="events-info" slidesPerView="auto" centeredSlides spaceBetween={30}
-      navigation={{ nextEl: '.events-frame .swiper-button-next', prevEl: '.events-frame .swiper-button-prev' }}
-      pagination={{ el: '.events-frame .swiper-pagination', clickable: true }}
-      a11y={{ prevSlideMessage: 'Oldingi tadbir', nextSlideMessage: 'Keyingi tadbir', paginationBulletMessage: '{{index}}-tadbirga o‘tish' }}
-      autoplay={reducedMotion ? false : { delay: 2000, disableOnInteraction: true }}
-      onSwiper={(swiper: SwiperInstance) => { swiperRef.current = swiper; if (reducedMotion) swiper.autoplay.stop(); }}
-      onAutoplayStart={() => setPlaying(true)} onAutoplayStop={() => setPlaying(false)}>
-      {plans.map((value) => <SwiperSlide key={value.title} className="events-info-frame">
-        <div className="events-img"><img src={value.img} alt={value.title} loading="lazy" /></div>
-        <Box className="events-desc"><Box className="events-bott"><Box className="bott-left">
-          <div className="event-title-speaker"><strong>{value.title}</strong><div className="event-organizator"><RecordVoiceOverOutlinedIcon aria-hidden="true" /><p className="spec-text-author">{value.author}</p></div></div>
-          <p className="text-desc">{value.desc}</p>
-          <div className="bott-info"><div className="bott-info-main"><EventOutlinedIcon aria-hidden="true" />{value.date}</div><div className="bott-info-main"><LocationOnOutlinedIcon aria-hidden="true" />{value.location}</div></div>
-        </Box></Box></Box>
-      </SwiperSlide>)}
-    </Swiper>
-    <Box className="prev-next-frame"><button type="button" className="swiper-button-prev" aria-label="Oldingi tadbir"><KeyboardArrowLeftIcon /></button><div className="dot-frame-pagination swiper-pagination" /><button type="button" className="swiper-button-next" aria-label="Keyingi tadbir"><KeyboardArrowRightIcon /></button></Box>
-    <button type="button" className="events-autoplay-control" onClick={toggleAutoplay} disabled={reducedMotion}>{reducedMotion ? 'Avtomatik aylantirish o‘chirilgan' : playing ? 'Avtomatik aylantirishni to‘xtatish' : 'Avtomatik aylantirishni boshlash'}</button>
-  </Stack></Container></section>;
-}
+export default function Events() { return <section className="home-section events-section" aria-labelledby="events-title"><div className="home-container"><div className="home-section-heading"><div><p className="home-eyebrow">BEYOND THE CUP</p><h2 id="events-title">Upcoming Events<span className="heading-dot">.</span></h2><p>Discover moments, experiences, and stories from the world of coffee.</p></div><span className="events-notice">Sample announcements · not confirmed events</span></div>
+  <Swiper className="events-carousel" modules={[Navigation, Pagination, A11y]} slidesPerView={1.08} spaceBetween={18} breakpoints={{ 600: { slidesPerView: 2, spaceBetween: 24 }, 1000: { slidesPerView: 3, spaceBetween: 24 } }} navigation={{ nextEl: '.events-next', prevEl: '.events-prev' }} pagination={{ el: '.events-pagination', clickable: true }} a11y={{ prevSlideMessage: 'Previous event', nextSlideMessage: 'Next event', paginationBulletMessage: 'Go to event {{index}}' }}>
+    {plans.map((event, index) => <SwiperSlide key={event.title}><article className="event-card"><div className="event-image"><img src={index % 2 ? '/img/f21/coffee-ritual.jpg' : event.img} alt="" loading="lazy" /><span>COFFEE CULTURE</span></div><div className="event-copy"><p className="home-eyebrow">SAMPLE ANNOUNCEMENT</p><h3>{event.title}</h3><p>{event.desc}</p><span>{event.date} · {event.location}</span></div></article></SwiperSlide>)}
+  </Swiper><div className="events-controls"><button className="events-prev" type="button" aria-label="Previous event"><KeyboardArrowLeftIcon /></button><div className="events-pagination" /><button className="events-next" type="button" aria-label="Next event"><KeyboardArrowRightIcon /></button></div></div></section>; }

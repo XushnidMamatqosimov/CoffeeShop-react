@@ -30,6 +30,11 @@ class MemberService {
     this.path = serverApi;
   }
 
+  public async getMemberDetails(): Promise<Member> {
+    const result = await axios.get<Member>(`${this.path}/member/detail`, { withCredentials: true });
+    return result.data;
+  }
+
   public async getTopUsers(): Promise<Member[]> {
     try {
       const users = await axios.get<Member[]>(`${this.path}/member/top-users`);

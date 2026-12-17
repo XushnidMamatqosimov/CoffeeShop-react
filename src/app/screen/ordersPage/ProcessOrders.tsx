@@ -3,6 +3,7 @@ import TabPanel from '@mui/lab/TabPanel';
 import CoffeeOutlinedIcon from '@mui/icons-material/CoffeeOutlined';
 import { useSelector } from 'react-redux';
 import { createSelector } from 'reselect';
+import { optionLabel } from '../../../lib/productOptions';
 import { serverApi } from '../../../lib/config';
 import { Order, OrderItem } from '../../../lib/types/order';
 import { Product } from '../../../lib/types/product';
@@ -14,7 +15,6 @@ import { sweetErrorHandling } from '../../../lib/sweetAlert';
 import { useGlobals } from '../../hooks/useGlobal';
 import OrderService from '../../service/OrderService';
 import { acquireOrderAction, releaseOrderAction } from './orderActionLock';
-import moment from 'moment';
 import { retrieveProcessOrders } from './selector';
 
 const processOrdersRetriever = createSelector(retrieveProcessOrders, (processOrders) => ({ processOrders }));
@@ -62,13 +62,13 @@ export default function ProcessOrders({ setValue }: ProcessOrdersProps) {
             const imagePath = image ? `${serverApi}/${image.replace(/^\/+/, '')}` : undefined;
             return <Box key={item._id} className="orders-name-price">
               {imagePath ? <img src={imagePath} alt={product?.productName || 'Product image'} className="order-dish-img" /> : <span className="order-dish-img order-image-empty" role="img" aria-label="Product image unavailable"><CoffeeOutlinedIcon aria-hidden="true" /></span>}
-              <p className="title-dish">{product?.productName || 'Product unavailable'}</p>
+              <p className="title-dish">{item.productName || product?.productName || 'Product unavailable'}{(item.variantSize || item.variantType) && <span> — {[optionLabel(item.variantSize), optionLabel(item.variantType)].filter(Boolean).join(' · ')}</span>}</p>
               <Box className="price-box"><span>${item.itemPrice}</span><span aria-hidden="true">×</span><span>{item.itemQuantity}</span><span aria-hidden="true">=</span><strong>${item.itemQuantity * item.itemPrice}</strong></Box>
             </Box>;
           })}</Box>
           <Box className="total-price-box"><Box className="box-total"><div><span>Product price</span><strong>${order.orderTotal - order.orderDelivery}</strong></div><div><span>Delivery cost</span><strong>${order.orderDelivery}</strong></div><div><span>Total</span><strong>${order.orderTotal}</strong></div></Box>
-          <p className="data-compl">Displayed time: {moment().format('YY-MM-DD HH:mm')}</p><div className="order-actions"><Button value={order._id} variant="contained" className="verify-button" disabled={pendingOrders.includes(order._id)} onClick={finishOrderHandler}>Verify to Fulfil</Button></div>
+          <p className="data-compl">Ordered: {new Date(order.createdAt).toLocaleString('en-US')}</p><div className="order-actions"><Button value={order._id} variant="contained" className="verify-button" disabled={pendingOrders.includes(order._id)} onClick={finishOrderHandler}>Verify to Fulfil</Button></div>
           </Box>
-        </Box>) : <Box className="orders-empty">No orders in process</Box>}
+        </Box>) : <Box className="orders-empty">No processing orders</Box>}
   </Stack></TabPanel>;
 }

@@ -1,73 +1,79 @@
-import { useEffect } from 'react';
-import { Box, Button, Container, Rating, Stack } from '@mui/material';
+import { useEffect, useState } from 'react';
+import { Box, Button, Container, Stack } from '@mui/material';
 import CoffeeOutlinedIcon from '@mui/icons-material/CoffeeOutlined';
 import RemoveRedEyeIcon from '@mui/icons-material/RemoveRedEye';
 import ShoppingCartOutlinedIcon from '@mui/icons-material/ShoppingCartOutlined';
-import { createSelector } from '@reduxjs/toolkit';
 import { useDispatch, useSelector } from 'react-redux';
 import { useParams } from 'react-router-dom';
-import { FreeMode, Navigation, Thumbs, A11y } from 'swiper/modules';
+import { A11y, Navigation } from 'swiper/modules';
 import { Swiper, SwiperSlide } from 'swiper/react';
 import 'swiper/css';
 import 'swiper/css/navigation';
 import '../../../css/products.css';
 import { serverApi } from '../../../lib/config';
+import { ProductCollection } from '../../../lib/enums/productEnum';
+import { basketItem, optionLabel, optionOrderable, optionStock } from '../../../lib/productOptions';
 import { CardItem } from '../../../lib/types/search';
-import Divider from '../../components/divider';
-import MemberService from '../../service/MemberService';
+import { useGlobals } from '../../hooks/useGlobal';
 import ProductService from '../../service/ProductService';
-import { retrieveChosenProduct, retrieveCoffeeShop } from './selector';
-import { setChosenProduct, setCoffeeShop } from './slice';
+import { retrieveChosenProduct } from './selector';
+import { setChosenProduct } from './slice';
 
-const chosenProductRetriever = createSelector(retrieveChosenProduct, (chosenProduct) => ({ chosenProduct }));
-const coffeeShopRetriever = createSelector(retrieveCoffeeShop, (coffeeShop) => ({ coffeeShop }));
-
-interface ChosenProductProps { onAdd: (item: CardItem) => void }
-
-export default function ChosenProduct(props: ChosenProductProps) {
-  const { onAdd } = props;
+export default function ChosenProduct({ onAdd }: { onAdd: (item: CardItem) => void }) {
   const { productId } = useParams<{ productId: string }>();
   const dispatch = useDispatch();
-  const { chosenProduct } = useSelector(chosenProductRetriever);
-  const { coffeeShop } = useSelector(coffeeShopRetriever);
-
+  const product = useSelector(retrieveChosenProduct);
+  const { authMember } = useGlobals();
+  const [state, setState] = useState<'loading' | 'ready' | 'error'>('loading');
+  const [size, setSize] = useState('');
+  const [type, setType] = useState('');
+  const [likePending, setLikePending] = useState(false);
+  const [likeError, setLikeError] = useState('');
   useEffect(() => {
     let current = true;
-    const product = new ProductService();
-    product.getProduct(productId).then((data) => { if (current) dispatch(setChosenProduct(data)); }).catch(() => { /* ProductService reports a sanitized failure. */ });
+    dispatch(setChosenProduct(null)); setState('loading'); setSize(''); setType('');
+    new ProductService().getProduct(productId).then(data => {
+      if (!current) return;
+      const enabled = (data.productVariants || []).filter(v => optionOrderable(data, v));
+      const sizes = Array.from(new Set(enabled.map(v => v.variantSize).filter((v): v is string => !!v)));
+      if (sizes.length === 1) setSize(sizes[0]);
+      const types = Array.from(new Set(enabled.map(v => v.variantType).filter((v): v is string => !!v)));
+      if (types.length === 1) setType(types[0]);
+      dispatch(setChosenProduct(data)); setState('ready');
+    }).catch(() => { if (current) setState('error'); });
     return () => { current = false; };
-  }, [dispatch, productId]);
-
-  useEffect(() => {
-    let current = true;
-    const member = new MemberService();
-    member.getCoffeeShop().then((data) => { if (current) dispatch(setCoffeeShop(data)); }).catch(() => { /* MemberService reports a sanitized failure. */ });
-    return () => { current = false; };
-  }, [dispatch]);
-
-  if (!chosenProduct || chosenProduct._id !== productId) return null;
-  const productImages = Array.isArray(chosenProduct.productImages) ? chosenProduct.productImages.filter((image) => typeof image === 'string' && image.trim() !== '') : [];
-  const firstImage = Array.isArray(chosenProduct.productImages) && typeof chosenProduct.productImages[0] === 'string' && chosenProduct.productImages[0].trim() ? chosenProduct.productImages[0] : undefined;
-
-  return <main className="chosen-product">
-    <Box component="h1" className="title">Product Detail</Box>
-    <Container className="product-container">
-      <Stack className="chosen-product-slider">
-        {productImages.length ? <Swiper key={chosenProduct._id} slidesPerView={1} loop={productImages.length > 1} spaceBetween={10} navigation modules={[FreeMode, Navigation, Thumbs, A11y]} a11y={{ prevSlideMessage: 'Oldingi rasm', nextSlideMessage: 'Keyingi rasm' }} className="swiper-area">
-          {productImages.map((image, index) => <SwiperSlide key={`${image}-${index}`}><img className="slider-image" src={`${serverApi.replace(/\/+$/, '')}/${image.replace(/^\/+/, '')}`} alt={`${chosenProduct.productName} — ${index + 1}`} /></SwiperSlide>)}
-        </Swiper> : <div className="product-image-empty" role="img" aria-label="Mahsulot rasmi mavjud emas"><CoffeeOutlinedIcon aria-hidden="true" /><span>Rasm mavjud emas</span></div>}
-      </Stack>
-      <Stack className="chosen-product-info"><Box className="info-box">
-        <strong className="product-name">{chosenProduct.productName}</strong>
-        {coffeeShop?.memberNick && <span className="resto-name">{coffeeShop.memberNick}</span>}
-        <Box className="rating-box"><div className="demo-rating"><span>Namuna reyting</span><Rating name="half-rating" value={2.5} precision={0.5} readOnly aria-label="Namuna reyting: 5 dan 2.5" /></div>
-          <div className="evaluation-box"><div className="product-view" aria-label={`${chosenProduct.productViews} views`}><RemoveRedEyeIcon aria-hidden="true" /><span>{chosenProduct.productViews}</span></div>{chosenProduct.productLikes != null && <span className="product-likes">{chosenProduct.productLikes} likes</span>}</div>
-        </Box>
-        <p className="product-desc">{chosenProduct.productDesc ? chosenProduct.productDesc : 'No Description'}</p>
-        <Divider height="1" width="100%" bg="#C9B8A8" />
-        <div className="product-price"><span>Price:</span><span>${chosenProduct.productPrice}</span></div>
-        <div className="button-box"><Button variant="contained" disabled={!firstImage} startIcon={<ShoppingCartOutlinedIcon aria-hidden="true" />} onClick={(e) => { if (firstImage) onAdd({ _id: chosenProduct._id, quantity: 1, name: chosenProduct.productName, price: chosenProduct.productPrice, image: firstImage }); e.stopPropagation(); }}>Add To Basket</Button>{!firstImage && <p>Mahsulot rasmi mavjud emas, savatga qo‘shib bo‘lmaydi.</p>}</div>
-      </Box></Stack>
-    </Container>
-  </main>;
+  }, [dispatch, productId, authMember?._id]);
+  if (state === 'loading' || (product && product._id !== productId)) return <main className="chosen-product" role="status">Loading product...</main>;
+  if (state === 'error' || !product) return <main className="chosen-product" role="alert">Unable to load this product. Please try again.</main>;
+  const variants = product.productVariants || [];
+  const typed = product.productCollection === ProductCollection.COFFEE || product.productCollection === ProductCollection.TEA;
+  const sizes = Array.from(new Set(variants.map(v => v.variantSize).filter((v): v is string => !!v)));
+  const types = Array.from(new Set(variants.filter(v => !size || v.variantSize === size).map(v => v.variantType).filter((v): v is string => !!v)));
+  const selected = variants.find(v => v.variantSize === size && (typed ? v.variantType === type : !v.variantType) && optionOrderable(product, v));
+  const legacy = variants.length === 0;
+  const canAdd = legacy ? product.productCount > 0 : !!selected;
+  const images = (product.productImages || []).filter(image => !!image?.trim());
+  const selectSize = (next: string) => {
+    setSize(next);
+    const availableTypes = Array.from(new Set(variants.filter(v => v.variantSize === next && optionOrderable(product, v)).map(v => v.variantType).filter((v): v is string => !!v)));
+    setType(availableTypes.includes(type) ? type : availableTypes.length === 1 ? availableTypes[0] : '');
+  };
+  const toggleLike = async () => {
+    if (!authMember) { setLikeError('Please sign in to like products.'); return; }
+    setLikePending(true); setLikeError('');
+    try { const result = await new ProductService().setLike(product._id, !product.isLiked); dispatch(setChosenProduct({ ...product, ...result })); }
+    catch { setLikeError('Unable to update your like. Please try again.'); }
+    finally { setLikePending(false); }
+  };
+  return <main className="chosen-product"><Box component="h1" className="title">Product Details</Box><Container className="product-container">
+    <Stack className="chosen-product-slider">{images.length ? <Swiper key={product._id} slidesPerView={1} loop={images.length > 1} spaceBetween={10} navigation modules={[Navigation, A11y]} a11y={{ prevSlideMessage: 'Previous image', nextSlideMessage: 'Next image' }} className="swiper-area">{images.map((image, index) => <SwiperSlide key={`${image}-${index}`}><img className="slider-image" src={`${serverApi.replace(/\/+$/, '')}/${image.replace(/^\/+/, '')}`} alt={`${product.productName} — ${index + 1}`} /></SwiperSlide>)}</Swiper> : <div className="product-image-empty" role="img" aria-label="Product image unavailable"><CoffeeOutlinedIcon aria-hidden="true" /><span>Image unavailable</span></div>}</Stack>
+    <Stack className="chosen-product-info"><Box className="info-box"><span>{optionLabel(product.productCollection)}</span><strong className="product-name">{product.productName}</strong>
+      <div className="evaluation-box"><span aria-label={`${product.productViews} views`}><RemoveRedEyeIcon aria-hidden="true" /> {product.productViews} views</span> <Button onClick={toggleLike} disabled={likePending} aria-pressed={!!product.isLiked}>{product.isLiked ? 'Unlike' : 'Like'} ({product.productLikes ?? 0})</Button></div>{likeError && <p role="alert">{likeError}</p>}
+      <p className="product-desc">{product.productDesc || 'No description available.'}</p>
+      {!!variants.length && <><div><h2>Select Size</h2>{sizes.map(v => <Button key={v} variant={size === v ? 'contained' : 'outlined'} aria-pressed={size === v} disabled={!variants.some(option => option.variantSize === v && optionOrderable(product, option))} onClick={() => selectSize(v)}>{optionLabel(v)}</Button>)}</div>
+      {typed && <div><h2>Select Type</h2>{types.map(v => <Button key={v} variant={type === v ? 'contained' : 'outlined'} aria-pressed={type === v} disabled={!variants.some(option => (!size || option.variantSize === size) && option.variantType === v && optionOrderable(product, option))} onClick={() => setType(v)}>{optionLabel(v)}</Button>)}</div>}</>}
+      <div className="product-price"><span>Price:</span><span>${(selected?.variantPrice ?? product.productPrice).toFixed(2)}</span></div>
+      <p>{canAdd ? `In Stock${selected && optionStock(product, selected) !== undefined ? `: ${optionStock(product, selected)}` : ''}` : variants.length && !size ? 'Please select a size.' : typed && !type ? 'Please select a type.' : 'This product option is currently unavailable.'}</p>
+      <div className="button-box"><Button variant="contained" disabled={!canAdd} startIcon={<ShoppingCartOutlinedIcon aria-hidden="true" />} onClick={() => onAdd(basketItem(product, selected))}>Add to Basket</Button></div>
+    </Box></Stack></Container></main>;
 }

@@ -1,5 +1,6 @@
 import { createEvent, fireEvent, render, screen, within } from '@testing-library/react';
 import axios from 'axios';
+import { MemoryRouter } from 'react-router-dom';
 import HelpPage from './index';
 import { faq } from '../../../lib/data/faq';
 import { terms } from '../../../lib/data/terms';
@@ -7,8 +8,8 @@ import { terms } from '../../../lib/data/terms';
 jest.mock('axios');
 
 test('terms are public and the default tab displays the four demonstration terms', () => {
-  render(<HelpPage />);
-  expect(screen.getByRole('heading', { name: 'Yordam' })).toBeInTheDocument();
+  render(<MemoryRouter><HelpPage /></MemoryRouter>);
+  expect(screen.getByRole('heading', { name: 'Help' })).toBeInTheDocument();
   expect(screen.getByRole('tab', { name: 'TERMS' })).toHaveAttribute('aria-selected', 'true');
   expect(screen.getByText(/demonstration terms/i)).toBeInTheDocument();
   expect(terms).toHaveLength(4);
@@ -16,7 +17,7 @@ test('terms are public and the default tab displays the four demonstration terms
 });
 
 test('FAQ has six independently expandable accordions with unique accessible IDs', () => {
-  const { container } = render(<HelpPage />);
+  const { container } = render(<MemoryRouter><HelpPage /></MemoryRouter>);
   fireEvent.click(screen.getByRole('tab', { name: 'FAQ' }));
   expect(faq).toHaveLength(6);
   const ids = faq.map((item, index) => {
@@ -37,7 +38,7 @@ test('FAQ has six independently expandable accordions with unique accessible IDs
 });
 
 test('contact fields are labelled and no message is submitted or sent', () => {
-  const { container } = render(<HelpPage />);
+  const { container } = render(<MemoryRouter><HelpPage /></MemoryRouter>);
   fireEvent.click(screen.getByRole('tab', { name: 'CONTACT' }));
   expect(screen.getByText(/Message delivery is not currently connected/)).toBeInTheDocument();
   expect(screen.getByLabelText('Your name')).toHaveAttribute('name', 'memberNick');

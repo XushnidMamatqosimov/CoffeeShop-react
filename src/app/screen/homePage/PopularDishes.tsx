@@ -1,33 +1,12 @@
-import { Box, Container, Stack } from '@mui/material';
-import Card from '@mui/joy/Card';
-import CardCover from '@mui/joy/CardCover';
-import CardContent from '@mui/joy/CardContent';
-import CardOverflow from '@mui/joy/CardOverflow';
-import Typography from '@mui/joy/Typography';
-import { CssVarsProvider } from '@mui/joy/styles';
-import VisibilityIcon from '@mui/icons-material/Visibility';
-import DescriptionOutlinedIcon from '@mui/icons-material/DescriptionOutlined';
-import CoffeeOutlinedIcon from '@mui/icons-material/CoffeeOutlined';
 import { useSelector } from 'react-redux';
+import { Link } from 'react-router-dom';
+import { CardItem } from '../../../lib/types/search';
 import type { RootState } from '../../store';
-import { serverApi } from '../../../lib/config';
-
-export default function PopularDishes() {
-  const dishesFromStore = useSelector((state: RootState) => state.homePage.popularDishes);
-  const popularDishes = Array.isArray(dishesFromStore) ? dishesFromStore : [];
-  return <section className="popular-dishes-frame" id="menu" aria-labelledby="popular-title"><Container><Stack className="popular-section">
-    <h2 className="category-title" id="popular-title">Popular Menu</h2>
-    <Stack className="cards-frame">
-      {popularDishes.length ? popularDishes.map((item) => {
-        const image = item.productImages?.[0];
-        const imagePath = image ? `${serverApi}/${image.replace(/^\/+/, '')}` : undefined;
-        return <CssVarsProvider key={item._id}><Card className="card">
-          <CardCover>{imagePath ? <img src={imagePath} alt={item.productName} loading="lazy" /> : <div className="product-image-fallback" aria-label="Mahsulot rasmi mavjud emas"><CoffeeOutlinedIcon /></div>}</CardCover>
-          <CardCover className="card-cover" />
-          <CardContent className="popular-card-content"><Typography level="title-lg" textColor="#fffdfa">{item.productName}</Typography><Typography className="popular-views" textColor="#fffdfa" startDecorator={<VisibilityIcon aria-hidden="true" />} aria-label={`${item.productViews} views`}>{item.productViews}</Typography></CardContent>
-          <CardOverflow className="popular-description"><Typography startDecorator={<DescriptionOutlinedIcon aria-hidden="true" />} textColor="#38271F">{item.productDesc}</Typography></CardOverflow>
-        </Card></CssVarsProvider>;
-      }) : <Box className="no-data">Popular products are not available</Box>}
-    </Stack>
-  </Stack></Container></section>;
+import ProductCard from './ProductCard';
+export default function PopularDishes({ onAdd, status = 'ready' }: { onAdd?: (item: CardItem) => void; status?: string }) {
+  const products = useSelector((state: RootState) => state.homePage.popularDishes);
+  return <section className="home-section favorites-section" id="menu" aria-labelledby="popular-title"><div className="home-container">
+    <div className="home-section-heading"><div><p className="home-eyebrow">CUSTOMER FAVORITES</p><h2 id="popular-title">Best Seller<span className="heading-dot">.</span></h2><p>Discover the favorites our coffee community keeps coming back to.</p></div><div className="home-heading-aside"><span>Most viewed favorites</span><Link to="/products">View the menu <span aria-hidden="true">↗</span></Link></div></div>
+    <div className="home-product-grid">{status === 'loading' ? <p className="home-empty" role="status">Loading products...</p> : status === 'error' ? <p className="home-empty" role="alert">Unable to load products. Please try again.</p> : products.length ? products.map(product => <ProductCard key={product._id} product={product} onAdd={onAdd} />) : <p className="home-empty">No popular products available right now.</p>}</div>
+  </div></section>;
 }

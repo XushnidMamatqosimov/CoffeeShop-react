@@ -3,6 +3,12 @@ import { Product } from "./product";
 
 export interface OrderItem {
   _id: string;
+  variantId?: string;
+  variantName?: string;
+  variantSize?: string;
+  variantType?: string;
+  variantVolume?: number;
+  productName?: string;
   itemQuantity: number;
   itemPrice: number;
   productId: string;
@@ -26,7 +32,8 @@ export interface Order {
 
 export interface OrderItemInput {
   itemQuantity: number;
-  itemPrice: number;
+  itemPrice?: number;
+  variantId?: string;
   productId: string;
   orderId?: string;
 }

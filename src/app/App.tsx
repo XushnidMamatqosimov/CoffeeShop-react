@@ -29,10 +29,10 @@ export default function App() {
   const handleLogoutRequest = async () => {
     try {
       const loggedOut = await new MemberService().logout();
-      if (!loggedOut) throw new Error('Chiqib bo‘lmadi.');
+      if (!loggedOut) throw new Error('Unable to sign out.');
       handleCloseLogout();
-      await sweetTopSuccessAlert('Muvaffaqiyatli chiqildi', 1500);
       setAuthMember(null);
+      await sweetTopSuccessAlert('Signed out successfully', 1500);
     } catch (err) {
       sweetErrorHandling(err).then();
     }
@@ -46,7 +46,7 @@ export default function App() {
       <Route path="/orders" render={() => authMember ? <OrdersPage /> : <Redirect to="/" />} />
       <Route path="/member-page" render={() => authMember ? <UserPage /> : <Redirect to="/" />} />
       <Route path="/help"><HelpPage /></Route>
-      <Route path="/"><HomePage /></Route>
+      <Route path="/"><HomePage onAdd={onAdd} /></Route>
     </Switch>
     <Footer />
     <AuthenticationModal signupOpen={signupOpen} loginOpen={loginOpen} handleSignupClose={handleSignupClose} handleLoginClose={handleLoginClose} />

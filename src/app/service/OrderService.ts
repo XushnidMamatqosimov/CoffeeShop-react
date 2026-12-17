@@ -19,7 +19,7 @@ class OrderService {
     try {
       const orderItems: OrderItemInput[] = input.map((cardItem) => ({
         itemQuantity: cardItem.quantity,
-        itemPrice: cardItem.price,
+        ...(cardItem.variantId ? { variantId: cardItem.variantId } : {}),
         productId: cardItem._id,
       }));
       const result = await axios.post<{ order: Order }>(`${this.path}/order/create`, orderItems, { withCredentials: true });

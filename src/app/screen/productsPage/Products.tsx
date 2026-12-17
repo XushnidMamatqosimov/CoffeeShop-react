@@ -17,6 +17,8 @@ import { serverApi } from '../../../lib/config';
 import { Product, ProductInquiry } from '../../../lib/types/product';
 import { CardItem } from '../../../lib/types/search';
 import { ProductCollection } from '../../../lib/enums/productEnum';
+import { basketItem, optionOrderable } from '../../../lib/productOptions';
+import { useGlobals } from '../../hooks/useGlobal';
 import ProductService from '../../service/ProductService';
 import { retrieveProducts } from './selector';
 import { setProducts } from './slice';
@@ -25,17 +27,12 @@ const productRetriever = createSelector(retrieveProducts, (products) => ({ produ
 interface ProductsProps { onAdd: (item: CardItem) => void }
 
 const categories = [
-  { label: 'All', value: undefined },
+  { label: 'All Products', value: undefined },
   { label: 'Coffee', value: ProductCollection.COFFEE },
   { label: 'Tea', value: ProductCollection.TEA },
-  { label: 'Dessert', value: ProductCollection.DESSERT },
-  { label: 'Bakery', value: ProductCollection.BAKERY },
-  { label: 'Cold drinks', value: ProductCollection.COLD_DRINKS },
+  { label: 'Cake', value: ProductCollection.CAKE },
+  { label: 'Drink', value: ProductCollection.DRINK },
   { label: 'Other', value: ProductCollection.OTHER },
-  { label: 'Dessert (legacy)', value: ProductCollection.DESERT },
-  { label: 'Drink', value: ProductCollection.DRINKS },
-  { label: 'Salad', value: ProductCollection.SALAD },
-  { label: 'Dish', value: ProductCollection.DISH },
 ];
 const sorting = [{ label: 'New', value: 'createdAt' }, { label: 'Price', value: 'productPrice' }, { label: 'Views', value: 'productViews' }];
 
@@ -46,22 +43,26 @@ export default function Products(props: ProductsProps) {
   const [productSearch, setProductSearch] = useState<ProductInquiry>({ page: 1, limit: 8, order: 'createdAt', search: '' });
   const [searchText, setSearchText] = useState<string>('');
   const history = useHistory();
+  const { authMember } = useGlobals();
+  const [requestState, setRequestState] = useState<'loading' | 'ready' | 'error'>('loading');
 
   useEffect(() => {
     let current = true;
+    setRequestState('loading');
+    dispatch(setProducts([]));
     const productService = new ProductService();
     productService.getProducts(productSearch)
-      .then((data: Product[]) => { if (current) dispatch(setProducts(data)); })
-      .catch(() => { if (current) dispatch(setProducts([])); });
+      .then((data: Product[]) => { if (current) { dispatch(setProducts(data)); setRequestState('ready'); } })
+      .catch(() => { if (current) { dispatch(setProducts([])); setRequestState('error'); } });
     return () => { current = false; };
-  }, [dispatch, productSearch]);
+  }, [dispatch, productSearch, authMember?._id]);
   useEffect(() => {
-    if (searchText === '') setProductSearch((current) => current.search === '' ? current : { ...current, search: '' });
+    if (searchText === '') setProductSearch((current) => current.search === '' ? current : { ...current, page: 1, search: '' });
   }, [searchText]);
 
   const searchCollectionHandler = (collection: ProductCollection | undefined) => setProductSearch((current) => ({ ...current, page: 1, productCollection: collection }));
   const searchOrderHandler = (order: string) => setProductSearch((current) => ({ ...current, page: 1, order }));
-  const searchProductHandler = () => setProductSearch((current) => ({ ...current, search: searchText }));
+  const searchProductHandler = () => setProductSearch((current) => ({ ...current, page: 1, search: searchText }));
   const paginationHandler = (_event: ChangeEvent<unknown>, value: number) => setProductSearch((current) => ({ ...current, page: value }));
   const chooseDishHandler = (id: string) => { history.push(`/products/${id}`); };
 
@@ -78,24 +79,28 @@ export default function Products(props: ProductsProps) {
         {categories.map(({ label, value }) => <Button key={value ?? 'all'} variant="contained" color={productSearch.productCollection === value ? 'primary' : 'secondary'} aria-pressed={productSearch.productCollection === value} onClick={() => searchCollectionHandler(value)}>{label}</Button>)}
       </div></Stack>
       <Stack className="product-wrapper">
-        {products.length !== 0 ? products.map((product: Product) => {
+        {requestState === 'loading' ? <Box role="status">Loading products...</Box> : requestState === 'error' ? <Box role="alert">Unable to load products. Please try again.</Box> : products.length !== 0 ? products.map((product: Product) => {
           const image = product.productImages?.[0];
           const imagePath = image ? `${serverApi}/${image.replace(/^\/+/, '')}` : undefined;
-          const sizeVolume = product.productCollection === ProductCollection.DRINKS
-            ? product.productVolume != null ? `${product.productVolume} L` : undefined
-            : product.productSize ? `${product.productSize} size` : undefined;
+          const variants = product.productVariants || [];
+          const available = variants.filter(v => optionOrderable(product, v));
+          const quickAdd = () => {
+            if (available.length === 1) onAdd(basketItem(product, available[0]));
+            else if (!variants.length && product.productCount > 0) onAdd(basketItem(product));
+            else chooseDishHandler(product._id);
+          };
           return <Stack key={product._id} className="product-card" onClick={() => chooseDishHandler(product._id)}>
             <Stack className="product-img">
               <Box className="product-image" role="img" aria-label={imagePath ? product.productName : `${product.productName}: product image unavailable`} sx={imagePath ? { backgroundImage: `url("${imagePath}")` } : undefined}>{!imagePath && <CoffeeOutlinedIcon className="product-fallback-icon" aria-hidden="true" />}</Box>
-              {sizeVolume && <div className="product-sale">{sizeVolume}</div>}
-              <Button className="shop-btn" aria-label={`Add ${product.productName} to basket`} onClick={(e) => { onAdd({ _id: product._id, quantity: 1, name: product.productName, price: product.productPrice, image }); e.stopPropagation(); }}><ShoppingCartIcon /></Button>
+              {(variants.length ? available.length === 0 : product.productCount <= 0) && <div className="product-sale">Out of Stock</div>}
+              <Button className="shop-btn" aria-label={`Add ${product.productName} to basket`} onClick={(e) => { e.stopPropagation(); quickAdd(); }}><ShoppingCartIcon /></Button>
               <span className="view-btn" aria-label={`${product.productViews} views`}><Badge badgeContent={product.productViews} showZero color="secondary"><RemoveRedEyeIcon aria-hidden="true" /></Badge></span>
             </Stack>
             <Box className="product-desc"><button className="product-title" type="button" onClick={(e) => { e.stopPropagation(); chooseDishHandler(product._id); }}>{product.productName}</button><div className="product-price"><MonetizationOnIcon aria-hidden="true" />${product.productPrice}</div>{product.productLikes != null && <span className="product-likes">{product.productLikes} likes</span>}</Box>
           </Stack>;
-        }) : <Box className="no-data">Products are not available!</Box>}
+        }) : <Box className="no-data">No products available.</Box>}
       </Stack></Stack>
-      <Stack className="pagination-section"><Pagination count={products.length !== 0 ? productSearch.page + 1 : productSearch.page} page={productSearch.page} renderItem={(item) => <PaginationItem slots={{ previous: ArrowBackIcon, next: ArrowForwardIcon }} {...item} color="secondary" />} onChange={paginationHandler} /></Stack>
+      <Stack className="pagination-section"><Pagination count={products.length === productSearch.limit ? productSearch.page + 1 : productSearch.page} page={productSearch.page} renderItem={(item) => <PaginationItem slots={{ previous: ArrowBackIcon, next: ArrowForwardIcon }} {...item} color="secondary" />} onChange={paginationHandler} /></Stack>
     </Container>
     <div className="brands-logo"><Container className="family-brands"><p className="catalog-kicker">A LITTLE MORE TO LOVE</p><h2 className="category-title">The CoffeeShop Experience</h2><Stack className="brand-list">{['Coffee', 'Fresh Bakes', 'Sweet Moments', 'Coffee Culture'].map((label) => <Box className="review-box" key={label} style={{ backgroundImage: "linear-gradient(0deg, rgba(56,39,31,.92), rgba(56,39,31,.18)), url('/img/latte-pour.jpg')" }}><span>{label}</span></Box>)}</Stack></Container></div>
     <div className="address"><Container><Stack className="address-area"><h2 className="title">Our address</h2><p>Location information has not been configured yet.</p></Stack></Container></div>

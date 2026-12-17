@@ -1,4 +1,5 @@
-import { SyntheticEvent, useState } from 'react';
+import { SyntheticEvent, useEffect, useState } from 'react';
+import { useLocation } from 'react-router-dom';
 import { Accordion, AccordionDetails, AccordionSummary, Box, Button, Container, Stack, Tab, Tabs, Typography } from '@mui/material';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import TabContext from '@mui/lab/TabContext';
@@ -8,11 +9,13 @@ import { terms } from '../../../lib/data/terms';
 import '../../../css/help.css';
 
 export default function HelpPage() {
+  const { hash } = useLocation();
   const [value, setValue] = useState('1');
+  useEffect(() => { setValue(hash === '#faq' ? '2' : hash === '#contact' ? '3' : '1'); }, [hash]);
   const handleChange = (_event: SyntheticEvent, newValue: string) => setValue(newValue);
 
   return <main className="help-page"><Container className="help-container">
-    <div className="help-heading"><p>COFFEESHOP</p><h1>Yordam</h1><span>Find answers and learn more about this demonstration.</span></div>
+    <div className="help-heading"><p>COFFEESHOP</p><h1>Help</h1><span>Find answers and learn more about this demonstration.</span></div>
     <TabContext value={value}>
       <Box className="help-menu"><Tabs value={value} onChange={handleChange} aria-label="Help page sections" className="table_list" variant="fullWidth"><Tab label="TERMS" value="1" /><Tab label="FAQ" value="2" /><Tab label="CONTACT" value="3" /></Tabs></Box>
       <Stack className="help-main-content">

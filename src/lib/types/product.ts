@@ -1,32 +1,36 @@
-import {
-  ProductCollection,
-  ProductSize,
-  ProductStatus,
-} from "../enums/productEnum";
+import { ProductCollection, ProductSize, ProductStatus, ProductType } from '../enums/productEnum';
 
+export interface ProductVariant {
+  _id: string;
+  variantName: string;
+  variantSize?: ProductSize | string | null;
+  variantType?: ProductType | string | null;
+  variantVolume?: number | null;
+  variantPrice: number;
+  variantPriceOverride?: number | null;
+  variantCount?: number | null;
+  variantAvailable: boolean;
+}
 export interface Product {
   _id: string;
   productStatus: ProductStatus;
-  productCollection: ProductCollection;
+  productCollection: ProductCollection | string;
   productName: string;
   productPrice: number;
   productCount: number;
-  productSize: ProductSize;
+  productSize: ProductSize | string;
   productVolume?: number;
-  productDesc?: string;
+  productDesc?: string | null;
   productImages: string[];
+  productVariants?: ProductVariant[];
+  productInventoryMode?: 'SHARED' | null;
+  productBasePrice?: number | null;
+  availableSizes?: ProductSize[];
+  availableTypes?: ProductType[];
   productViews: number;
-  // Provisional until the backend likes contract is implemented.
   productLikes?: number;
   isLiked?: boolean;
   createdAt: Date;
   updatedAt: Date;
 }
-
-export interface ProductInquiry {
-  order: string;
-  limit: number;
-  page: number;
-  productCollection?: ProductCollection;
-  search?: string;
-}
+export interface ProductInquiry { order: string; limit: number; page: number; productCollection?: ProductCollection; search?: string }

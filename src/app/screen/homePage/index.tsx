@@ -1,7 +1,6 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useDispatch } from 'react-redux';
 import { Dispatch } from '@reduxjs/toolkit';
-import { ProductCollection } from '../../../lib/enums/productEnum';
 import { Product } from '../../../lib/types/product';
 import { Member } from '../../../lib/types/member';
 import ProductService from '../../service/ProductService';
@@ -13,7 +12,9 @@ import NewDishes from './NewDishes';
 import Advertisement from './Advertisement';
 import ActiveUsers from './ActiveUsers';
 import Events from './Events';
-import SpaOutlinedIcon from '@mui/icons-material/SpaOutlined';
+import { CardItem } from '../../../lib/types/search';
+import Brands from './Brands';
+import { useGlobals } from '../../hooks/useGlobal';
 import '../../../css/home.css';
 
 const actionDishpatch = (dispatch: Dispatch) => ({
@@ -22,37 +23,39 @@ const actionDishpatch = (dispatch: Dispatch) => ({
   setTopUsers: (data: Member[]) => dispatch(setTopUsers(data)),
 });
 
-export default function HomePage() {
+export default function HomePage({ onAdd }: { onAdd?: (item: CardItem) => void }) {
+  const { authMember } = useGlobals();
+  const [status, setStatus] = useState({ popular: 'loading', newMenu: 'loading', customers: 'loading' });
   const dispatchRef = useRef(useDispatch());
 
   useEffect(() => {
+    let current = true;
     const { setPopularDishes, setNewDishes, setTopUsers } = actionDishpatch(dispatchRef.current);
+    setPopularDishes([]); setNewDishes([]); setTopUsers([]);
+    setStatus({ popular: 'loading', newMenu: 'loading', customers: 'loading' });
     const product = new ProductService();
-    product.getProducts({ page: 1, limit: 4, order: 'productViews', productCollection: ProductCollection.COFFEE })
-      .then((data: Product[]) => setPopularDishes(data))
-      .catch(() => { /* ProductService reports a sanitized failure. */ });
-    product.getProducts({ page: 1, limit: 4, order: 'createdAt', productCollection: ProductCollection.COFFEE })
-      .then((data: Product[]) => setNewDishes(data))
-      .catch(() => { /* ProductService reports a sanitized failure. */ });
+    product.getProducts({ page: 1, limit: 4, order: 'productViews' })
+      .then((data: Product[]) => { if (current) { setPopularDishes(data); setStatus(previous => ({ ...previous, popular: 'ready' })); } })
+      .catch(() => { if (current) setStatus(previous => ({ ...previous, popular: 'error' })); });
+    product.getProducts({ page: 1, limit: 4, order: 'createdAt' })
+      .then((data: Product[]) => { if (current) { setNewDishes(data); setStatus(previous => ({ ...previous, newMenu: 'ready' })); } })
+      .catch(() => { if (current) setStatus(previous => ({ ...previous, newMenu: 'error' })); });
     new MemberService().getTopUsers()
-      .then((data: Member[]) => setTopUsers(data))
-      .catch(() => { /* MemberService reports a sanitized failure. */ });
-  }, []);
+      .then((data: Member[]) => { if (current) { setTopUsers(data); setStatus(previous => ({ ...previous, customers: 'ready' })); } })
+      .catch(() => { if (current) setStatus(previous => ({ ...previous, customers: 'error' })); });
+    return () => { current = false; };
+  }, [authMember?._id]);
 
   return <div className="coffee-page homepage" id="top">
-    <a className="skip-link" href="#main">Asosiy tarkibga o‘tish</a>
+    <a className="skip-link" href="#main">Skip to main content</a>
     <main id="main">
       <Statistics />
-      <PopularDishes />
-      <NewDishes />
+      <PopularDishes onAdd={onAdd} status={status.popular} />
+      <NewDishes onAdd={onAdd} status={status.newMenu} />
       <Advertisement />
-      <ActiveUsers />
+      <ActiveUsers status={status.customers} />
       <Events />
-      <section className="about-section" id="about" aria-labelledby="about-title">
-        <div className="about-section__mark"><SpaOutlinedIcon fontSize="large" /></div>
-        <div><p className="eyebrow"><span aria-hidden="true" /> BIZ HAQIMIZDA</p><h2 id="about-title">Qahva — kichik lahzalardagi <em>katta zavq.</em></h2></div>
-        <p>CoffeeShop — sevimli ta’mlaringizni topish va kunning oddiy lahzalaridan zavqlanish uchun joy.</p>
-      </section>
+      <Brands />
     </main>
   </div>;
 }

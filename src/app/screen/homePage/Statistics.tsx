@@ -1,18 +1,11 @@
-import { Box, Container, Stack } from '@mui/material';
-import Divider from '../../components/divider';
-
+import CoffeeOutlinedIcon from '@mui/icons-material/CoffeeOutlined';
+import SpaOutlinedIcon from '@mui/icons-material/SpaOutlined';
+import AutoAwesomeOutlinedIcon from '@mui/icons-material/AutoAwesomeOutlined';
+import WbSunnyOutlinedIcon from '@mui/icons-material/WbSunnyOutlined';
 const highlights = [
-  ['Coffee', 'Carefully brewed'],
-  ['Fresh', 'Thoughtfully prepared'],
-  ['Menu', 'Discover your favorites'],
-  ['Moments', 'Made to enjoy'],
+  { title: 'Crafted Coffee', text: 'Made with care, cup by cup.', Icon: CoffeeOutlinedIcon },
+  { title: 'Fresh Ingredients', text: 'Thoughtfully chosen flavors.', Icon: SpaOutlinedIcon },
+  { title: 'Thoughtful Selection', text: 'Something for every taste.', Icon: AutoAwesomeOutlinedIcon },
+  { title: 'Everyday Moments', text: 'A little pause, just for you.', Icon: WbSunnyOutlinedIcon },
 ];
-
-export default function Statistics() {
-  return <section className="static-frame" aria-label="CoffeeShop highlights"><Container><Stack className="info">
-    {highlights.map(([title, description], index) => <div className="static-item" key={title}>
-      {index > 0 && <Divider height="64" width="1" bg="#C9B8A8" />}
-      <Stack className="static-box"><Box className="static-num">{title}</Box><Box className="static-text">{description}</Box></Stack>
-    </div>)}
-  </Stack></Container></section>;
-}
+export default function Statistics() { return <section className="experience-strip" aria-label="The CoffeeShop experience"><div className="home-container experience-grid">{highlights.map(({ title, text, Icon }) => <div className="experience-item" key={title}><span className="experience-icon"><Icon aria-hidden="true" /></span><div><h2>{title}</h2><p>{text}</p></div></div>)}</div></section>; }
