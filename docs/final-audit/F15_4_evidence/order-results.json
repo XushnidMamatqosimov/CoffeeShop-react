@@ -1,0 +1,8 @@
+[
+  {
+    "id": "API-ORDER-FOLLOWUP",
+    "description": "Integer-valued PAUSE to PROCESS to FINISH order and points",
+    "status": "PASS",
+    "evidence": "Created synthetic order total 85, verified quantities, 5 delivery, PAUSE/PROCESS/FINISH lists and a single point award"
+  }
+]

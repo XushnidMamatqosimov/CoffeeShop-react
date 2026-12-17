@@ -1,0 +1,33 @@
+yarn run v1.22.22
+warning ../../../package.json: No license field
+warning Skipping preferred cache folder "/Users/xushnid/Library/Caches/Yarn" because it is not writable.
+warning Selected the next writable cache folder in the list, will be "/var/folders/qm/l5s0nds91wz854z7gzvzqfzh0000gn/T/.yarn-cache-501".
+$ react-scripts test --watchAll=false --runInBand src/app/screen/productsPage/Products.test.tsx
+warning Cannot find a suitable global folder. Tried these: "/usr/local, /Users/xushnid/.yarn"
+  console.error
+    getProducts failed request error
+
+      18 |       return result.data.products;
+      19 |     } catch (err) {
+    > 20 |       console.error("getProducts failed", axios.isAxiosError(err) ? err.response?.status ?? "request error" : "request error");
+         |               ^
+      21 |       throw err;
+      22 |     }
+      23 |   }
+
+      at ProductService.getProducts (src/app/service/ProductService.ts:20:15)
+
+PASS src/app/screen/productsPage/Products.test.tsx
+  ✓ initial inquiry loads every category, with Redux data, cards, and basket payload (368 ms)
+  ✓ category and sorting controls preserve filters and reset page (1829 ms)
+  ✓ search is submitted on click or Enter and clearing resets it while filters remain (377 ms)
+  ✓ pagination requests previous and next pages; empty list displays original message (202 ms)
+  ✓ nested detail route fetches the selected product (16 ms)
+  ✓ a failed category request clears products from the previous category (215 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       6 passed, 6 total
+Snapshots:   0 total
+Time:        3.874 s, estimated 12 s
+Ran all test suites matching /src\/app\/screen\/productsPage\/Products.test.tsx/i.
+Done in 4.61s.

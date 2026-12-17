@@ -1,0 +1,5 @@
+
+> coffeeshop@1.0.0 build
+> node node_modules/typescript/bin/tsc && node extra.js
+
+Production views and static assets copied to dist.

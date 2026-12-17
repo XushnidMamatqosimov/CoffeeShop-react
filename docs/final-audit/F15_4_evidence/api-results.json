@@ -1,0 +1,86 @@
+[
+  {
+    "id": "HTTP-01",
+    "description": "Frontend dev server and generated JavaScript respond",
+    "status": "PASS",
+    "evidence": "HTML and dev JavaScript returned HTTP 200; browser rendering not checked"
+  },
+  {
+    "id": "HTTP-02",
+    "description": "Backend EJS, CSS and cross-origin response headers",
+    "status": "PASS",
+    "evidence": "Admin EJS pages and CSS 200; CORS allows configured frontend origin with credentials"
+  },
+  {
+    "id": "API-AUTH",
+    "description": "Synthetic registration, login, detail and logout",
+    "status": "PASS",
+    "evidence": "Assertions passed"
+  },
+  {
+    "id": "API-PROFILE",
+    "description": "Synthetic profile update and uploaded static image",
+    "status": "PASS",
+    "evidence": "Assertions passed"
+  },
+  {
+    "id": "API-ADMIN",
+    "description": "Synthetic admin signup, login, dashboard and lists",
+    "status": "PASS",
+    "evidence": "Assertions passed"
+  },
+  {
+    "id": "API-CREATE",
+    "description": "Admin HTTP product create and MongoDB persistence",
+    "status": "PASS",
+    "evidence": "Assertions passed"
+  },
+  {
+    "id": "API-DISCOVERY",
+    "description": "API search, filtering, sorting, pagination and detail",
+    "status": "PASS",
+    "evidence": "Assertions passed"
+  },
+  {
+    "id": "API-EMPTY",
+    "description": "Empty product search returns a successful empty list",
+    "status": "FAIL",
+    "evidence": "expected HTTP 200 with an empty list; got 404\n\n404 !== 200\n"
+  },
+  {
+    "id": "API-VIEWS",
+    "description": "Authenticated unique view behavior and persistence",
+    "status": "PASS",
+    "evidence": "Assertions passed"
+  },
+  {
+    "id": "API-LIKES",
+    "description": "Like, repeat, unlike and persistence for two members",
+    "status": "PASS",
+    "evidence": "Assertions passed"
+  },
+  {
+    "id": "API-ORDER",
+    "description": "Create order, retrieve, demo PROCESS, FINISH and points",
+    "status": "FAIL",
+    "evidence": "Expected values to be strictly equal:\n+ actual - expected\n\n+ 104.99000000000001\n- 104.99\n        ^\n"
+  },
+  {
+    "id": "API-CANCEL",
+    "description": "Separate order transitions from PAUSE to DELETE",
+    "status": "PASS",
+    "evidence": "Assertions passed"
+  },
+  {
+    "id": "API-POINTS",
+    "description": "Repeated PROCESS does not grant duplicate member points",
+    "status": "FAIL",
+    "evidence": "repeat PROCESS changed points from 1 to 2\n\n2 !== 1\n"
+  },
+  {
+    "id": "API-ADMIN-UPDATE",
+    "description": "Pause product, update member status, and admin logout",
+    "status": "PASS",
+    "evidence": "Assertions passed"
+  }
+]

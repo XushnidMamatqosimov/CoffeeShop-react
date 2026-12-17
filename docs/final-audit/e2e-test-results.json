@@ -1,0 +1,454 @@
+{
+  "date": "2026-12-17",
+  "environment": {
+    "backend": "started on 5001 from isolated temporary copy; MongoDB connected",
+    "frontend": "yarn start on 5002; development compilation passed",
+    "database": "temporary isolated replica set on port 27246; synthetic records",
+    "browser": "unavailable",
+    "screenshots": []
+  },
+  "grouped_matrix": {
+    "total": 58,
+    "counts": {
+      "PASS": 12,
+      "FAIL": 5,
+      "BLOCKED": 40,
+      "SKIPPED": 1
+    },
+    "checks": [
+      {
+        "id": "HTTP-01",
+        "status": "PASS",
+        "scope": "Frontend dev server and generated JavaScript respond",
+        "evidence_level": "Isolated HTTP/API and MongoDB",
+        "evidence": "HTML and dev JavaScript returned HTTP 200; browser rendering not checked"
+      },
+      {
+        "id": "HTTP-02",
+        "status": "PASS",
+        "scope": "Backend EJS, CSS and cross-origin response headers",
+        "evidence_level": "Isolated HTTP/API and MongoDB",
+        "evidence": "Admin EJS pages and CSS 200; CORS allows configured frontend origin with credentials"
+      },
+      {
+        "id": "API-AUTH",
+        "status": "PASS",
+        "scope": "Synthetic registration, login, detail and logout",
+        "evidence_level": "Isolated HTTP/API and MongoDB",
+        "evidence": "Assertions passed"
+      },
+      {
+        "id": "API-PROFILE",
+        "status": "PASS",
+        "scope": "Synthetic profile update and uploaded static image",
+        "evidence_level": "Isolated HTTP/API and MongoDB",
+        "evidence": "Assertions passed"
+      },
+      {
+        "id": "API-ADMIN",
+        "status": "PASS",
+        "scope": "Synthetic admin signup, login, dashboard and lists",
+        "evidence_level": "Isolated HTTP/API and MongoDB",
+        "evidence": "Assertions passed"
+      },
+      {
+        "id": "API-CREATE",
+        "status": "PASS",
+        "scope": "Admin HTTP product create and MongoDB persistence",
+        "evidence_level": "Isolated HTTP/API and MongoDB",
+        "evidence": "Assertions passed"
+      },
+      {
+        "id": "API-DISCOVERY",
+        "status": "PASS",
+        "scope": "API search, filtering, sorting, pagination and detail",
+        "evidence_level": "Isolated HTTP/API and MongoDB",
+        "evidence": "Assertions passed"
+      },
+      {
+        "id": "API-EMPTY",
+        "status": "FAIL",
+        "scope": "Empty product search returns a successful empty list",
+        "evidence_level": "Isolated HTTP/API and MongoDB",
+        "evidence": "expected HTTP 200 with an empty list; got 404\n\n404 !== 200\n"
+      },
+      {
+        "id": "API-VIEWS",
+        "status": "PASS",
+        "scope": "Authenticated unique view behavior and persistence",
+        "evidence_level": "Isolated HTTP/API and MongoDB",
+        "evidence": "Assertions passed"
+      },
+      {
+        "id": "API-LIKES",
+        "status": "PASS",
+        "scope": "Like, repeat, unlike and persistence for two members",
+        "evidence_level": "Isolated HTTP/API and MongoDB",
+        "evidence": "Assertions passed"
+      },
+      {
+        "id": "API-ORDER",
+        "status": "FAIL",
+        "scope": "Create order, retrieve, demo PROCESS, FINISH and points",
+        "evidence_level": "Isolated HTTP/API and MongoDB",
+        "evidence": "Expected values to be strictly equal:\n+ actual - expected\n\n+ 104.99000000000001\n- 104.99\n        ^\n"
+      },
+      {
+        "id": "API-CANCEL",
+        "status": "PASS",
+        "scope": "Separate order transitions from PAUSE to DELETE",
+        "evidence_level": "Isolated HTTP/API and MongoDB",
+        "evidence": "Assertions passed"
+      },
+      {
+        "id": "API-POINTS",
+        "status": "FAIL",
+        "scope": "Repeated PROCESS does not grant duplicate member points",
+        "evidence_level": "Isolated HTTP/API and MongoDB",
+        "evidence": "repeat PROCESS changed points from 1 to 2\n\n2 !== 1\n"
+      },
+      {
+        "id": "API-ADMIN-UPDATE",
+        "status": "PASS",
+        "scope": "Pause product, update member status, and admin logout",
+        "evidence_level": "Isolated HTTP/API and MongoDB",
+        "evidence": "Assertions passed"
+      },
+      {
+        "id": "API-ORDER-FOLLOWUP",
+        "status": "PASS",
+        "scope": "Integer-valued PAUSE to PROCESS to FINISH order and points",
+        "evidence_level": "Isolated HTTP/API and MongoDB",
+        "evidence": "Created synthetic order total 85, verified quantities, 5 delivery, PAUSE/PROCESS/FINISH lists and a single point award"
+      },
+      {
+        "id": "MOCK-UI",
+        "status": "FAIL",
+        "scope": "Relevant mocked frontend suites",
+        "evidence_level": "Jest/jsdom, mocked API",
+        "evidence": "62 cases: 61 passed, 1 failed; mismatched ID fixture in src/App.test.tsx."
+      },
+      {
+        "id": "LIKE-UI",
+        "status": "FAIL",
+        "scope": "Customer Like/Unlike implementation",
+        "evidence_level": "Source inspection",
+        "evidence": "No customer Like/Unlike control or frontend service method found; browser interaction unavailable."
+      },
+      {
+        "id": "BROWSER-GUEST",
+        "status": "BLOCKED",
+        "scope": "Guest home, discovery, basket, help",
+        "evidence_level": "Browser E2E",
+        "evidence": "No browser available. Isolated API and mocked tests are separately reported."
+      },
+      {
+        "id": "BROWSER-AUTH",
+        "status": "BLOCKED",
+        "scope": "Registration, login, logout and refresh",
+        "evidence_level": "Browser E2E",
+        "evidence": "No browser available. Isolated API and mocked tests are separately reported."
+      },
+      {
+        "id": "BROWSER-DISCOVERY",
+        "status": "BLOCKED",
+        "scope": "Product navigation, search, sorting and browser history",
+        "evidence_level": "Browser E2E",
+        "evidence": "No browser available. Isolated API and mocked tests are separately reported."
+      },
+      {
+        "id": "BROWSER-ENGAGEMENT",
+        "status": "BLOCKED",
+        "scope": "Like, Unlike and views across customer components",
+        "evidence_level": "Browser E2E",
+        "evidence": "No browser available. Isolated API and mocked tests are separately reported."
+      },
+      {
+        "id": "BROWSER-BASKET",
+        "status": "BLOCKED",
+        "scope": "Basket add/remove/refresh and persistence",
+        "evidence_level": "Browser E2E",
+        "evidence": "No browser available. Isolated API and mocked tests are separately reported."
+      },
+      {
+        "id": "BROWSER-CHECKOUT",
+        "status": "BLOCKED",
+        "scope": "Order creation and basket clearing",
+        "evidence_level": "Browser E2E",
+        "evidence": "No browser available. Isolated API and mocked tests are separately reported."
+      },
+      {
+        "id": "BROWSER-PAYMENT",
+        "status": "BLOCKED",
+        "scope": "Demo payment confirmation and PROCESS tab",
+        "evidence_level": "Browser E2E",
+        "evidence": "No browser available. Isolated API and mocked tests are separately reported."
+      },
+      {
+        "id": "BROWSER-COMPLETE",
+        "status": "BLOCKED",
+        "scope": "PROCESS to FINISH UI and finished order display",
+        "evidence_level": "Browser E2E",
+        "evidence": "No browser available. Isolated API and mocked tests are separately reported."
+      },
+      {
+        "id": "BROWSER-CANCEL",
+        "status": "BLOCKED",
+        "scope": "Decline and confirm order cancellation in UI",
+        "evidence_level": "Browser E2E",
+        "evidence": "No browser available. Isolated API and mocked tests are separately reported."
+      },
+      {
+        "id": "BROWSER-PROFILE",
+        "status": "BLOCKED",
+        "scope": "Profile settings, preview and navbar synchronization",
+        "evidence_level": "Browser E2E",
+        "evidence": "No browser available. Isolated API and mocked tests are separately reported."
+      },
+      {
+        "id": "BROWSER-ADMIN",
+        "status": "BLOCKED",
+        "scope": "Administrator login, product/user management and logout in browser",
+        "evidence_level": "Browser E2E",
+        "evidence": "No browser available. Isolated API and mocked tests are separately reported."
+      },
+      {
+        "id": "BROWSER-CROSS",
+        "status": "BLOCKED",
+        "scope": "Admin product create/pause reflected in customer browser",
+        "evidence_level": "Browser E2E",
+        "evidence": "No browser available. Isolated API and mocked tests are separately reported."
+      },
+      {
+        "id": "VIEW-320",
+        "status": "BLOCKED",
+        "scope": "Customer responsive layout at 320px",
+        "evidence_level": "Browser visual",
+        "evidence": "No browser available; media-query source inspection is not a visual check."
+      },
+      {
+        "id": "VIEW-375",
+        "status": "BLOCKED",
+        "scope": "Customer responsive layout at 375px",
+        "evidence_level": "Browser visual",
+        "evidence": "No browser available; media-query source inspection is not a visual check."
+      },
+      {
+        "id": "VIEW-390",
+        "status": "BLOCKED",
+        "scope": "Customer responsive layout at 390px",
+        "evidence_level": "Browser visual",
+        "evidence": "No browser available; media-query source inspection is not a visual check."
+      },
+      {
+        "id": "VIEW-600",
+        "status": "BLOCKED",
+        "scope": "Customer responsive layout at 600px",
+        "evidence_level": "Browser visual",
+        "evidence": "No browser available; media-query source inspection is not a visual check."
+      },
+      {
+        "id": "VIEW-768",
+        "status": "BLOCKED",
+        "scope": "Customer responsive layout at 768px",
+        "evidence_level": "Browser visual",
+        "evidence": "No browser available; media-query source inspection is not a visual check."
+      },
+      {
+        "id": "VIEW-900",
+        "status": "BLOCKED",
+        "scope": "Customer responsive layout at 900px",
+        "evidence_level": "Browser visual",
+        "evidence": "No browser available; media-query source inspection is not a visual check."
+      },
+      {
+        "id": "VIEW-1024",
+        "status": "BLOCKED",
+        "scope": "Customer responsive layout at 1024px",
+        "evidence_level": "Browser visual",
+        "evidence": "No browser available; media-query source inspection is not a visual check."
+      },
+      {
+        "id": "VIEW-1200",
+        "status": "BLOCKED",
+        "scope": "Customer responsive layout at 1200px",
+        "evidence_level": "Browser visual",
+        "evidence": "No browser available; media-query source inspection is not a visual check."
+      },
+      {
+        "id": "VIEW-1440",
+        "status": "BLOCKED",
+        "scope": "Customer responsive layout at 1440px",
+        "evidence_level": "Browser visual",
+        "evidence": "No browser available; media-query source inspection is not a visual check."
+      },
+      {
+        "id": "VIEW-1920",
+        "status": "BLOCKED",
+        "scope": "Customer responsive layout at 1920px",
+        "evidence_level": "Browser visual",
+        "evidence": "No browser available; media-query source inspection is not a visual check."
+      },
+      {
+        "id": "ADMIN-VIEW-MOBILE",
+        "status": "BLOCKED",
+        "scope": "Admin responsive layout at mobile",
+        "evidence_level": "Browser visual",
+        "evidence": "No browser available."
+      },
+      {
+        "id": "ADMIN-VIEW-TABLET",
+        "status": "BLOCKED",
+        "scope": "Admin responsive layout at tablet",
+        "evidence_level": "Browser visual",
+        "evidence": "No browser available."
+      },
+      {
+        "id": "ADMIN-VIEW-DESKTOP",
+        "status": "BLOCKED",
+        "scope": "Admin responsive layout at desktop",
+        "evidence_level": "Browser visual",
+        "evidence": "No browser available."
+      },
+      {
+        "id": "SCREEN-01",
+        "status": "BLOCKED",
+        "scope": "Home screenshots at 375, 768 and 1440px",
+        "evidence_level": "Browser screenshot",
+        "evidence": "No browser available; no screenshots were created."
+      },
+      {
+        "id": "SCREEN-02",
+        "status": "BLOCKED",
+        "scope": "Products screenshots at 375, 768 and 1440px",
+        "evidence_level": "Browser screenshot",
+        "evidence": "No browser available; no screenshots were created."
+      },
+      {
+        "id": "SCREEN-03",
+        "status": "BLOCKED",
+        "scope": "Product detail screenshots at 375, 768 and 1440px",
+        "evidence_level": "Browser screenshot",
+        "evidence": "No browser available; no screenshots were created."
+      },
+      {
+        "id": "SCREEN-04",
+        "status": "BLOCKED",
+        "scope": "Basket screenshots at 375, 768 and 1440px",
+        "evidence_level": "Browser screenshot",
+        "evidence": "No browser available; no screenshots were created."
+      },
+      {
+        "id": "SCREEN-05",
+        "status": "BLOCKED",
+        "scope": "Login modal screenshots at 375, 768 and 1440px",
+        "evidence_level": "Browser screenshot",
+        "evidence": "No browser available; no screenshots were created."
+      },
+      {
+        "id": "SCREEN-06",
+        "status": "BLOCKED",
+        "scope": "Signup modal screenshots at 375, 768 and 1440px",
+        "evidence_level": "Browser screenshot",
+        "evidence": "No browser available; no screenshots were created."
+      },
+      {
+        "id": "SCREEN-07",
+        "status": "BLOCKED",
+        "scope": "Orders screenshots at 375, 768 and 1440px",
+        "evidence_level": "Browser screenshot",
+        "evidence": "No browser available; no screenshots were created."
+      },
+      {
+        "id": "SCREEN-08",
+        "status": "BLOCKED",
+        "scope": "Member screenshots at 375, 768 and 1440px",
+        "evidence_level": "Browser screenshot",
+        "evidence": "No browser available; no screenshots were created."
+      },
+      {
+        "id": "SCREEN-09",
+        "status": "BLOCKED",
+        "scope": "Help screenshots at 375, 768 and 1440px",
+        "evidence_level": "Browser screenshot",
+        "evidence": "No browser available; no screenshots were created."
+      },
+      {
+        "id": "SCREEN-10",
+        "status": "BLOCKED",
+        "scope": "Admin dashboard screenshots at 375, 768 and 1440px",
+        "evidence_level": "Browser screenshot",
+        "evidence": "No browser available; no screenshots were created."
+      },
+      {
+        "id": "SCREEN-11",
+        "status": "BLOCKED",
+        "scope": "Admin products screenshots at 375, 768 and 1440px",
+        "evidence_level": "Browser screenshot",
+        "evidence": "No browser available; no screenshots were created."
+      },
+      {
+        "id": "SCREEN-12",
+        "status": "BLOCKED",
+        "scope": "Admin members screenshots at 375, 768 and 1440px",
+        "evidence_level": "Browser screenshot",
+        "evidence": "No browser available; no screenshots were created."
+      },
+      {
+        "id": "A11Y",
+        "status": "BLOCKED",
+        "scope": "Keyboard, focus, contrast and assistive behavior",
+        "evidence_level": "Browser runtime",
+        "evidence": "No browser available; no runtime measurements claimed."
+      },
+      {
+        "id": "CONSOLE",
+        "status": "BLOCKED",
+        "scope": "Browser console, React warnings, network failures and repeated requests",
+        "evidence_level": "Browser runtime",
+        "evidence": "No browser available; no runtime measurements claimed."
+      },
+      {
+        "id": "PERF",
+        "status": "BLOCKED",
+        "scope": "Page rendering timing, image loading and layout shift",
+        "evidence_level": "Browser runtime",
+        "evidence": "No browser available; no runtime measurements claimed."
+      },
+      {
+        "id": "REAL-DATA",
+        "status": "SKIPPED",
+        "scope": "Tests against developer accounts and existing database",
+        "evidence_level": "Live data",
+        "evidence": "Intentionally avoided to preserve existing records."
+      }
+    ]
+  },
+  "api_checks": {
+    "total": 15,
+    "counts": {
+      "PASS": 12,
+      "FAIL": 3
+    }
+  },
+  "frontend_mocked_tests": {
+    "exit": 1,
+    "suites_total": 6,
+    "suites_passed": 5,
+    "suites_failed": 1,
+    "tests_total": 62,
+    "passed": 61,
+    "failed": 1,
+    "skipped": 0
+  },
+  "requirements": {
+    "English": "PARTIALLY IMPLEMENTED",
+    "Uzbek": "PARTIALLY IMPLEMENTED",
+    "Korean": "NOT IMPLEMENTED",
+    "generic_demo_payment": "IMPLEMENTED, mocked UI only",
+    "Payco": "NOT IMPLEMENTED",
+    "KakaoPay": "NOT IMPLEMENTED",
+    "contact_delivery": "NOT IMPLEMENTED"
+  },
+  "readiness": "not ready for F15.5 production-readiness signoff"
+}

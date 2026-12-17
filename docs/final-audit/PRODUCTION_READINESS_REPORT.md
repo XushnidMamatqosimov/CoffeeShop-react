@@ -1,0 +1,11 @@
+# Production readiness
+
+| Target | Classification | Evidence and conditions |
+| --- | --- | --- |
+| Local development | READY WITH LIMITATIONS | Builds and isolated startup succeeded; 2 fresh frontend tests failed in the full run, two backend integration tests skipped, and actual developer MongoDB readiness is unverified. |
+| Portfolio demonstration | NOT READY | A controlled API/demo environment can be prepared, but basket image crash, wrong monetary display, missing Like UI and blocked browser flows make a reliable end-to-end demonstration unverified. A strictly scoped API demonstration could be possible with known limitations. |
+| Public production | NOT READY | Order prices are client-controlled, points can duplicate, amounts have precision problems, frontend defects remain, actual database/index/security/operations and browser accessibility remain unverified. |
+
+Category assessment: architecture is recognizable with partial backend reference parity; backend functionality is partial due order defects; database production consistency unverified; API integration partially tested via isolated HTTP; frontend full browser integration blocked; authentication basic API/mocks pass but security/persistence require specialist/browser review; product admin HTTP passed; Likes/Views backend isolated tests pass but client UI missing and production indexes unverified; basket/order are not reliable; EJS admin HTTP passed but visual/admin journey blocked; UI/UX/responsive/accessibility insufficient evidence; builds pass but automated suite is not clean; configuration and deployment prerequisites incomplete; documentation has audit evidence but README remains generic.
+
+Before public deployment: repair release blockers, conduct a qualified security/privacy review (cookie flags, token lifecycle, CORS/CSRF, uploads and secrets), review dependency/platform support and vulnerabilities, provision and verify correct DB replica-set/index/readiness setup, reconcile historical counters with authorized procedures, failure-test transactional consistency, define HTTPS/session, storage, backup/restore, monitoring, alerts, incident/rollback and deployment ownership, and complete browser E2E, responsive and accessibility verification. No migration or deployment was executed.

@@ -1,0 +1,506 @@
+{
+  "date": "2026-12-17",
+  "requirements": {
+    "total": 31,
+    "implementation_counts": {
+      "IMPLEMENTED": 15,
+      "PARTIALLY IMPLEMENTED": 10,
+      "NOT IMPLEMENTED": 3,
+      "UNVERIFIED": 3
+    },
+    "testing_counts": {
+      "PASS": 6,
+      "BLOCKED": 16,
+      "FAIL": 6,
+      "NOT TESTED": 3
+    },
+    "verified_denominator": 28,
+    "weighted_score": 20.0,
+    "verified_implementation_completeness_percent": 71.43,
+    "rows": [
+      {
+        "requirement": "Backend",
+        "implementation": "IMPLEMENTED",
+        "testing": "PASS",
+        "sources": "CoffeeShop/src/server.ts, app.ts, router.ts",
+        "evidence": "F15.4 isolated startup/API; F15.5 builds",
+        "outstanding": "Production environment unverified."
+      },
+      {
+        "requirement": "Database",
+        "implementation": "IMPLEMENTED",
+        "testing": "BLOCKED",
+        "sources": "CoffeeShop/src/schema/*.ts",
+        "evidence": "F15.2/F15.4 isolated replica-set tests",
+        "outstanding": "Deployment indexes, historical counters and transactions unverified."
+      },
+      {
+        "requirement": "Admin Panel",
+        "implementation": "IMPLEMENTED",
+        "testing": "BLOCKED",
+        "sources": "CoffeeShop/src/router-admin.ts, views/",
+        "evidence": "F15.4 EJS/admin API HTTP checks",
+        "outstanding": "Browser admin workflows and responsive UI blocked."
+      },
+      {
+        "requirement": "Customer Frontend",
+        "implementation": "IMPLEMENTED",
+        "testing": "BLOCKED",
+        "sources": "src/index.tsx, src/app/App.tsx",
+        "evidence": "F15.3 mocks; F15.5 build",
+        "outstanding": "Actual browser rendering/E2E blocked."
+      },
+      {
+        "requirement": "State Management",
+        "implementation": "IMPLEMENTED",
+        "testing": "PASS",
+        "sources": "src/app/store.ts, screen/*/slice.ts, context/",
+        "evidence": "F15.5 store/context mock tests",
+        "outstanding": "Engagement synchronization absent; storage risks remain."
+      },
+      {
+        "requirement": "Authentication",
+        "implementation": "IMPLEMENTED",
+        "testing": "BLOCKED",
+        "sources": "src/app/components/auth/, CoffeeShop/src/controller/memeber.controller.ts",
+        "evidence": "F15.4 isolated API and F15.5 mocks",
+        "outstanding": "Browser cookies, persistence and full journey blocked; security review needed."
+      },
+      {
+        "requirement": "Member Profile",
+        "implementation": "IMPLEMENTED",
+        "testing": "BLOCKED",
+        "sources": "src/app/screen/userPape/",
+        "evidence": "F15.4 isolated API and F15.5 mocks",
+        "outstanding": "Actual browser end-to-end and persistence blocked."
+      },
+      {
+        "requirement": "Profile Image",
+        "implementation": "IMPLEMENTED",
+        "testing": "BLOCKED",
+        "sources": "src/app/screen/userPape/Settings.tsx, CoffeeShop/src/libs/utils/uploader.ts",
+        "evidence": "F15.4 synthetic upload/static HTTP; F15.5 mocks",
+        "outstanding": "Browser selection and display blocked."
+      },
+      {
+        "requirement": "Product Management",
+        "implementation": "IMPLEMENTED",
+        "testing": "BLOCKED",
+        "sources": "CoffeeShop/src/controller/product.controller.ts, router-admin.ts",
+        "evidence": "F15.4 synthetic admin HTTP create/pause",
+        "outstanding": "EJS browser flow blocked."
+      },
+      {
+        "requirement": "Product Discovery",
+        "implementation": "PARTIALLY IMPLEMENTED",
+        "testing": "BLOCKED",
+        "sources": "src/app/screen/productsPage/Products.tsx, CoffeeShop/src/model/Product.service.ts",
+        "evidence": "F15.4 isolated API; F15.5 mocks",
+        "outstanding": "Empty-result/error ambiguity and browser journey remain."
+      },
+      {
+        "requirement": "Pagination",
+        "implementation": "IMPLEMENTED",
+        "testing": "BLOCKED",
+        "sources": "src/app/screen/productsPage/Products.tsx, CoffeeShop/src/model/Product.service.ts",
+        "evidence": "F15.4 API pagination; F15.5 mocks",
+        "outstanding": "Browser integration and final-page behavior unverified."
+      },
+      {
+        "requirement": "Product Details",
+        "implementation": "PARTIALLY IMPLEMENTED",
+        "testing": "BLOCKED",
+        "sources": "src/app/screen/productsPage/ChosenProduct.tsx",
+        "evidence": "F15.5 mocks, F15.4 API",
+        "outstanding": "No visible detail error state; browser gallery blocked."
+      },
+      {
+        "requirement": "Product Views",
+        "implementation": "IMPLEMENTED",
+        "testing": "PASS",
+        "sources": "CoffeeShop/src/model/View.service.ts, schema/Viwe.model.ts",
+        "evidence": "F15.4 unique views in isolated replica set",
+        "outstanding": "Deployment readiness and browser synchronization unverified."
+      },
+      {
+        "requirement": "Product Likes",
+        "implementation": "PARTIALLY IMPLEMENTED",
+        "testing": "FAIL",
+        "sources": "CoffeeShop/src/model/Like.service.ts, src/app/service/ProductService.ts",
+        "evidence": "F15.4 isolated API passed; frontend controls absent",
+        "outstanding": "Implement approved frontend integration and verify actual indexes."
+      },
+      {
+        "requirement": "Shopping Basket",
+        "implementation": "PARTIALLY IMPLEMENTED",
+        "testing": "FAIL",
+        "sources": "src/app/hooks/useBasket.ts, src/app/components/headers/Basket.tsx",
+        "evidence": "F15.3 targeted component tests",
+        "outstanding": "Decimal display, missing-image crash, batched updates and browser flow."
+      },
+      {
+        "requirement": "Order System",
+        "implementation": "PARTIALLY IMPLEMENTED",
+        "testing": "FAIL",
+        "sources": "CoffeeShop/src/model/Order.service.ts, src/app/service/OrderService.ts",
+        "evidence": "F15.4 API-ORDER and mocked UI",
+        "outstanding": "Client prices trusted; decimal arithmetic incorrect."
+      },
+      {
+        "requirement": "Order Lifecycle",
+        "implementation": "PARTIALLY IMPLEMENTED",
+        "testing": "FAIL",
+        "sources": "CoffeeShop/src/model/Order.service.ts, src/app/screen/ordersPage/",
+        "evidence": "F15.4 API-POINTS and order follow-up",
+        "outstanding": "Repeated PROCESS and invalid transitions need protection; UI E2E blocked."
+      },
+      {
+        "requirement": "Member Points",
+        "implementation": "PARTIALLY IMPLEMENTED",
+        "testing": "FAIL",
+        "sources": "CoffeeShop/src/model/Member.service.ts, Order.service.ts",
+        "evidence": "F15.4 API-POINTS",
+        "outstanding": "Repeated PROCESS awards twice; actual database not audited."
+      },
+      {
+        "requirement": "Demo Payment",
+        "implementation": "IMPLEMENTED",
+        "testing": "BLOCKED",
+        "sources": "src/app/screen/ordersPage/PausedOrders.tsx",
+        "evidence": "F15.5 mocked confirm and F15.4 PROCESS API",
+        "outstanding": "Browser payment journey blocked; demo only."
+      },
+      {
+        "requirement": "Payco",
+        "implementation": "NOT IMPLEMENTED",
+        "testing": "NOT TESTED",
+        "sources": "src/app/screen/ordersPage/",
+        "evidence": "F15.3/F15.4 source inspection",
+        "outstanding": "No demonstration option found."
+      },
+      {
+        "requirement": "KakaoPay",
+        "implementation": "NOT IMPLEMENTED",
+        "testing": "NOT TESTED",
+        "sources": "src/app/screen/ordersPage/",
+        "evidence": "F15.3/F15.4 source inspection",
+        "outstanding": "No demonstration option found."
+      },
+      {
+        "requirement": "English",
+        "implementation": "PARTIALLY IMPLEMENTED",
+        "testing": "BLOCKED",
+        "sources": "src/app/components/, src/app/screen/",
+        "evidence": "F15.4 source inspection",
+        "outstanding": "English strings exist; switching and completeness unverified."
+      },
+      {
+        "requirement": "Korean",
+        "implementation": "NOT IMPLEMENTED",
+        "testing": "NOT TESTED",
+        "sources": "src/app/",
+        "evidence": "F15.4 source search",
+        "outstanding": "No Korean locale or switch found."
+      },
+      {
+        "requirement": "Uzbek",
+        "implementation": "PARTIALLY IMPLEMENTED",
+        "testing": "BLOCKED",
+        "sources": "src/app/components/, src/app/screen/",
+        "evidence": "F15.4 source inspection",
+        "outstanding": "Uzbek strings exist; switching and completeness unverified."
+      },
+      {
+        "requirement": "Help Page",
+        "implementation": "PARTIALLY IMPLEMENTED",
+        "testing": "FAIL",
+        "sources": "src/app/screen/helpPage/index.tsx",
+        "evidence": "F15.5 Help mocks; source",
+        "outstanding": "Terms and FAQ exist; contact delivery disabled."
+      },
+      {
+        "requirement": "Responsive Design",
+        "implementation": "UNVERIFIED",
+        "testing": "BLOCKED",
+        "sources": "src/css/*.css",
+        "evidence": "F15.4 media queries only",
+        "outstanding": "All requested viewport/browser checks blocked."
+      },
+      {
+        "requirement": "CoffeeShop Branding",
+        "implementation": "UNVERIFIED",
+        "testing": "BLOCKED",
+        "sources": "src/css/app.css, src/app/MaterailTheme/index.ts, public/img/",
+        "evidence": "F15.4 static assets HTTP/source",
+        "outstanding": "Visual consistency and contrast not assessed."
+      },
+      {
+        "requirement": "Backend Port",
+        "implementation": "IMPLEMENTED",
+        "testing": "PASS",
+        "sources": "CoffeeShop/src/server.ts",
+        "evidence": "F15.4 isolated startup on 5001",
+        "outstanding": "Current deployment not verified."
+      },
+      {
+        "requirement": "Frontend Port",
+        "implementation": "IMPLEMENTED",
+        "testing": "PASS",
+        "sources": "package.json, .env key PORT",
+        "evidence": "F15.4 isolated frontend startup on 5002",
+        "outstanding": "Current deployment not verified."
+      },
+      {
+        "requirement": "Frontend Package Manager",
+        "implementation": "IMPLEMENTED",
+        "testing": "PASS",
+        "sources": "package.json, yarn.lock",
+        "evidence": "F15.5 yarn commands",
+        "outstanding": "No dependency upgrade or install performed."
+      },
+      {
+        "requirement": "Burak Compatibility",
+        "implementation": "UNVERIFIED",
+        "testing": "BLOCKED",
+        "sources": "CoffeeShop/src/, /Users/xushnid/Desktop/MIT/Burak/src/",
+        "evidence": "F15.5 backend reference comparison",
+        "outstanding": "Frontend reference not located; no complete parity claim."
+      }
+    ]
+  },
+  "fresh_standard_tests": {
+    "recorded": 168,
+    "executed": 166,
+    "passed": 164,
+    "failed": 2,
+    "skipped": 2,
+    "pass_rate_percent": 98.8,
+    "discovered_case_execution_percent": 98.81,
+    "backend": {
+      "exit": 0,
+      "total": 59,
+      "passed": 57,
+      "failed": 0,
+      "skipped": 2
+    },
+    "frontend": {
+      "exit": 1,
+      "total": 109,
+      "passed": 107,
+      "failed": 2,
+      "skipped": 0
+    },
+    "products_retry": {
+      "exit": 0,
+      "total": 6,
+      "passed": 6,
+      "failed": 0,
+      "included_in_primary_counts": false
+    }
+  },
+  "f154_grouped": {
+    "total": 58,
+    "passed": 12,
+    "failed": 5,
+    "blocked": 40,
+    "skipped": 1,
+    "assessed_percent": 29.31,
+    "note": "grouped scopes, including API, mock and source; not additive to fresh tests"
+  },
+  "builds": {
+    "backend_typecheck_exit": 0,
+    "backend_build_exit": 0,
+    "frontend_typecheck_exit": 0,
+    "frontend_build_exit": 0,
+    "frontend_eslint_warnings": 0
+  },
+  "confirmed_defects": {
+    "total": 12,
+    "severity_counts": {
+      "CRITICAL": 1,
+      "HIGH": 6,
+      "MEDIUM": 4,
+      "LOW": 1
+    },
+    "items": [
+      {
+        "id": "BUG-001",
+        "title": "Client-supplied order price is trusted",
+        "severity": "CRITICAL",
+        "component": "Backend order creation",
+        "files": "CoffeeShop/src/controller/order.controller.ts:12-18; CoffeeShop/src/model/Order.service.ts:23-40",
+        "steps": "In the F15.4 isolated harness create a product with price 25, then submit an order with the same product ID at 25 and 49.99.",
+        "expected": "Server validates or obtains the authoritative price for each product.",
+        "actual": "The HTTP 201 response and returned total used the submitted 49.99; no product price lookup exists in createOrder. This establishes a mismatch, not a test of every possible malicious price.",
+        "evidence": "F15_4_evidence/api-harness.txt API-CREATE/API-ORDER; api-results.json API-ORDER; current source",
+        "recommendation": "Validate product ID, quantity and server-side price against approved business rules; discuss any API contract implications before implementation.",
+        "regression": "Isolated tests for changed client prices, valid prices, product status and quantities.",
+        "status": "OPEN"
+      },
+      {
+        "id": "BUG-002",
+        "title": "Repeated PROCESS awards extra points",
+        "severity": "HIGH",
+        "component": "Backend order lifecycle",
+        "files": "CoffeeShop/src/model/Order.service.ts:77-95",
+        "steps": "Submit PROCESS twice for a synthetic PAUSE order.",
+        "expected": "One valid transition awards one point.",
+        "actual": "F15.4 second request increased points from 1 to 2; previous F15.2 also observed DELETE \u2192 PROCESS accepted.",
+        "evidence": "F15_4_evidence/api-results.json API-POINTS; backend F15.2 ORDER-04",
+        "recommendation": "Guard allowed prior statuses and make the transition and point award atomic/idempotent.",
+        "regression": "Retry, concurrency, invalid transitions and persistence tests on isolated replica set.",
+        "status": "OPEN"
+      },
+      {
+        "id": "BUG-003",
+        "title": "Backend order totals retain floating-point artifacts",
+        "severity": "HIGH",
+        "component": "Backend order total",
+        "files": "CoffeeShop/src/model/Order.service.ts:25-33",
+        "steps": "Order two items at 25 and one at 49.99, with 5 delivery.",
+        "expected": "Total 104.99 under the requested currency convention.",
+        "actual": "F15.4 API returned 104.99000000000001.",
+        "evidence": "F15_4_evidence/api-results.json API-ORDER",
+        "recommendation": "Agree monetary precision and use decimal-safe arithmetic at approved boundaries.",
+        "regression": "Fractional line sums, threshold boundaries and stored total regression.",
+        "status": "OPEN"
+      },
+      {
+        "id": "BUG-004",
+        "title": "Basket rounds displayed totals to one decimal",
+        "severity": "HIGH",
+        "component": "Frontend basket",
+        "files": "src/app/components/headers/Basket.tsx:25-27,54",
+        "steps": "Render a synthetic basket subtotal 99.99.",
+        "expected": "Display 104.99 including 5 delivery.",
+        "actual": "Mocked component displayed 105.0; 100.01 displayed 100.0.",
+        "evidence": "F15_3_evidence/audit-basket.log",
+        "recommendation": "Use currency precision consistent with backend totals.",
+        "regression": "Component and E2E cases for 50, 99.99, 100, 100.01 and 150.",
+        "status": "OPEN"
+      },
+      {
+        "id": "BUG-005",
+        "title": "Image-less item crashes basket",
+        "severity": "HIGH",
+        "component": "Frontend catalog/basket",
+        "files": "src/app/screen/productsPage/Products.tsx:82,91; src/app/components/headers/Basket.tsx:51",
+        "steps": "Render Basket with a synthetic item whose image is undefined, as catalog may pass for empty productImages.",
+        "expected": "Usable basket with fallback image.",
+        "actual": "Mocked component threw TypeError reading replace on undefined.",
+        "evidence": "F15_3_evidence/audit-basket.log",
+        "recommendation": "Use a consistent optional-image representation and a fallback in Basket.",
+        "regression": "Empty, undefined and valid image catalog-to-basket component/browser tests.",
+        "status": "OPEN"
+      },
+      {
+        "id": "BUG-006",
+        "title": "Customer Like/Unlike interface is missing",
+        "severity": "HIGH",
+        "component": "Frontend engagement",
+        "files": "src/app/service/ProductService.ts; src/app/screen/productsPage/Products.tsx; ChosenProduct.tsx",
+        "steps": "Inspect client services and product cards.",
+        "expected": "Requested Like/Unlike control, member state and synchronization.",
+        "actual": "Backend endpoints exist and passed isolated API tests; no frontend calls or controls found.",
+        "evidence": "ENGAGEMENT_REPORT.md; F15_4_evidence/api-results.json API-LIKES",
+        "recommendation": "Implement only the approved engagement interaction using backend-confirmed data and existing state architecture.",
+        "regression": "Guest/authenticated like, unlike, repeated/pending clicks, error handling and sync.",
+        "status": "OPEN"
+      },
+      {
+        "id": "BUG-007",
+        "title": "Batched basket updates lose a product",
+        "severity": "HIGH",
+        "component": "Frontend basket state",
+        "files": "src/app/hooks/useBasket.ts:9-20",
+        "steps": "Call onAdd twice with different synthetic items in one React batch.",
+        "expected": "Both items remain in basket and storage.",
+        "actual": "Existing passing test asserts only the second survives.",
+        "evidence": "src/app/hooks/useBasket.test.ts:55-59; F15.3 BASKET-BATCH",
+        "recommendation": "Use functional updates and synchronize persistence with the actual resulting state.",
+        "regression": "Batched add/remove, persistence and existing basket behavior.",
+        "status": "OPEN"
+      },
+      {
+        "id": "BUG-008",
+        "title": "Empty product response and client handling have a contract mismatch",
+        "severity": "MEDIUM",
+        "component": "Backend product list/frontend catalog",
+        "files": "CoffeeShop/src/model/Product.service.ts:98; src/app/service/ProductService.ts",
+        "steps": "Query for a synthetic product name with no matches.",
+        "expected": "A documented and consistently handled empty result.",
+        "actual": "Backend returns 404; frontend service rejects. Current catalog catches the failure and clears state. The backend currently defines this 404 behavior; no change in contract is assumed.",
+        "evidence": "F15_4_evidence/api-results.json API-EMPTY; F15.2 PRODUCT-02",
+        "recommendation": "Agree empty-result semantics and handle the existing 404 explicitly or coordinate a contract change.",
+        "regression": "No matches, real server failure and search clearing on both sides.",
+        "status": "OPEN"
+      },
+      {
+        "id": "BUG-009",
+        "title": "Catalog request failure appears as an empty list",
+        "severity": "MEDIUM",
+        "component": "Frontend products",
+        "files": "src/app/screen/productsPage/Products.tsx:50-55,96",
+        "steps": "Reject a synthetic catalog request.",
+        "expected": "A distinguishable failure state.",
+        "actual": "The component clears data and says products are unavailable, the same message as an empty result.",
+        "evidence": "src/app/screen/productsPage/Products.test.tsx:103-109",
+        "recommendation": "Separate error from empty response while preserving search/filter semantics.",
+        "regression": "Mock 404/no matches and non-404 failures; browser error state.",
+        "status": "OPEN"
+      },
+      {
+        "id": "BUG-010",
+        "title": "Product detail failure is blank",
+        "severity": "MEDIUM",
+        "component": "Frontend product detail",
+        "files": "src/app/screen/productsPage/ChosenProduct.tsx:34-48",
+        "steps": "Reject a synthetic detail request.",
+        "expected": "Visible error or not-found feedback.",
+        "actual": "The component renders nothing; no alert was found in the F15.3 component check.",
+        "evidence": "F15_3_evidence/audit-detail.log",
+        "recommendation": "Provide loading and missing/error feedback without allowing stale data.",
+        "regression": "Missing product, network failure, valid route and out-of-order responses.",
+        "status": "OPEN"
+      },
+      {
+        "id": "BUG-011",
+        "title": "Malformed cached state throws during startup",
+        "severity": "MEDIUM",
+        "component": "Frontend basket/context",
+        "files": "src/app/hooks/useBasket.ts:5-7; src/app/context/ContextProvider.tsx:8-12",
+        "steps": "Put malformed synthetic cardData, or memberData with a cookie, in test localStorage.",
+        "expected": "Recover to a safe empty/guest state.",
+        "actual": "Existing tests confirm JSON.parse throws during initialization.",
+        "evidence": "src/app/hooks/useBasket.test.ts:48; src/app/context/ContextProvider.test.tsx:69",
+        "recommendation": "Parse and validate cached values with safe fallback; preserve unrelated keys.",
+        "regression": "Malformed, missing and valid storage, cookie transitions, fresh initialization.",
+        "status": "OPEN"
+      },
+      {
+        "id": "BUG-012",
+        "title": "Product detail test fixture uses a different route ID",
+        "severity": "LOW",
+        "component": "Frontend test suite",
+        "files": "src/App.test.tsx:22,39,187-189",
+        "steps": "Run CI=true yarn test --watchAll=false.",
+        "expected": "The mock response ID matches the route and expected heading appears.",
+        "actual": "Test requests /products/example but returns ID coffee-1; stale guard hides it and test fails. Matching-ID tests pass.",
+        "evidence": "F15_5_evidence/frontend-test.log; src/app/screen/productsPage/ChosenProduct.test.tsx",
+        "recommendation": "Align route and synthetic fixture; preserve the stale-product guard.",
+        "regression": "Rerun full suite and matching-ID/out-of-order detail cases.",
+        "status": "OPEN"
+      }
+    ]
+  },
+  "readiness": {
+    "local_development": "READY WITH LIMITATIONS",
+    "portfolio_demonstration": "NOT READY",
+    "public_production": "NOT READY"
+  },
+  "reference": {
+    "backend": "partial direct comparison performed",
+    "frontend": "not located; parity blocked"
+  },
+  "browser": "unavailable in F15.4; no screenshots"
+}

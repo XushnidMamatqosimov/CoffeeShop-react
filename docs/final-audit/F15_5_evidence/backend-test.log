@@ -1,0 +1,71 @@
+
+> coffeeshop@1.0.0 test
+> TS_NODE_COMPILER=typescript6 node --test --require ts-node/register tests/*.test.cjs
+
+✔ creation maps both inventory request names to the existing database field (7.13425ms)
+✔ coffee shop categories can be created and legacy categories remain valid (2.037792ms)
+✔ product page shows coffee shop categories and appropriate sizes for new and old products (5.082458ms)
+✔ category selection controls drink temperature and available sizes (1.326167ms)
+✔ drink sizes and temperatures are stored and displayed (4.016458ms)
+✔ the product creation controller accepts canonical and legacy inventory without overwriting either (0.767834ms)
+✔ inventory updates write only canonical productCount, including zero (0.312916ms)
+✔ invalid or conflicting inventory is rejected before writes (0.671125ms)
+✔ creation and updates persist status PAUSE as PAUSE (0.280541ms)
+✔ creation and updates persist status PROSSESS as PROSSESS (0.193333ms)
+✔ creation and updates persist status PROCESS as PROSSESS (0.16075ms)
+✔ creation and updates persist status DELETED as DELETED (0.152792ms)
+✔ creation and updates persist status DELETE as DELETED (0.168333ms)
+✔ malformed product requests, statuses, and IDs return validation errors before database queries (0.15925ms)
+✔ updates cannot pass arbitrary MongoDB operators or identity changes through to the database (0.102ms)
+✔ product update responses retain the data wrapper and report missing products as 404 (0.549833ms)
+✔ schema validation failures return 400 and infrastructure failures retain generic 500 responses (0.276125ms)
+✔ rendered status controls submit schema values and select both canonical and legacy records correctly (2.53675ms)
+✔ the user-status browser handler recognizes the actual controller success response (11.709625ms)
+✔ the product-status browser handler remains compatible with the actual update response (1.59925ms)
+✔ ordinary product updates cannot overwrite engagement fields (0.367708ms)
+﹣ isolated counter safeguards and reconnect persistence (0.465417ms) # SKIP
+﹣ engagement transactions, persistence, and concurrency on an isolated replica set (0.56175ms) # SKIP
+✔ public signup ignores privileged fields, hashes passwords, and preserves its response shape (163.29675ms)
+✔ admin signup sets trusted fields and excludes the stored hash (176.717292ms)
+✔ admin signup preserves the existing single-restaurant check (0.790042ms)
+✔ admin signup reports duplicate credentials and preserves infrastructure failures (182.369625ms)
+✔ malformed credentials are rejected before queries and password hashing (3.383084ms)
+✔ signup validates phone and optional profile fields before database access (1.660333ms)
+✔ valid public login returns member data without a password or additional lookup (4.946542ms)
+✔ admin login rejects ordinary user without establishing a session (6.038ms)
+✔ admin login rejects blocked restaurant without establishing a session (0.281584ms)
+✔ admin login rejects deleted restaurant without establishing a session (0.190125ms)
+✔ admin login rejects missing account without establishing a session (0.123542ms)
+✔ admin login rejects invalid password without establishing a session (4.325041ms)
+✔ successful admin login regenerates and saves a sanitized session before redirect (2.775084ms)
+✔ admin login handles regenerate failure without leaving an authenticated member (1.567875ms)
+✔ admin login handles save failure without leaving an authenticated member (1.700541ms)
+✔ admin signup requires an uploaded file before creating an account (0.304ms)
+✔ admin signup uses the server upload path and rotates its session (76.382ms)
+✔ admin signup handles regenerate failure without leaving an authenticated member (86.413291ms)
+✔ admin signup handles save failure without leaving an authenticated member (84.33875ms)
+✔ protected requests reload current permissions and refresh request/session/view data (1.112958ms)
+✔ existing sessions lose protected access when the account is removed (0.228334ms)
+✔ existing sessions lose protected access when the account is blocked (0.116958ms)
+✔ existing sessions lose protected access when the account is deleted (0.101417ms)
+✔ existing sessions lose protected access when the account is demoted (0.080458ms)
+✔ missing and malformed session IDs are denied without database queries (0.325042ms)
+✔ authorization database errors fail closed with a generic 500 (0.222584ms)
+✔ member edits accept only valid IDs and status, rejecting additional fields before queries (1.35275ms)
+✔ member edits scope updates to users, set only status, and preserve the success wrapper (1.278125ms)
+✔ missing or restaurant member-edit targets return 404 (0.138292ms)
+✔ member-edit validation errors retain the JSON error contract (0.084333ms)
+✔ logout waits for session destruction and preserves its successful redirect (0.196292ms)
+✔ logout destruction failures terminate with a generic error and clear browser credentials (0.124375ms)
+✔ check-me serves nicknames as plain text and preserves the anonymous message (0.158959ms)
+✔ public controllers return members and tokens, set authentication cookies, and do not create sessions (91.876833ms)
+✔ authentication logs and error responses never contain plaintext passwords, hashes, or raw records (89.706ms)
+✔ successful authentication and registration do not log credentials or member records (167.671584ms)
+ℹ tests 59
+ℹ suites 0
+ℹ pass 57
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 2
+ℹ todo 0
+ℹ duration_ms 12632.807542
