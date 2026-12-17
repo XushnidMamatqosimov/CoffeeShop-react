@@ -1,8 +1,10 @@
-import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { configureStore } from '@reduxjs/toolkit';
 import { Provider } from 'react-redux';
 import { MemoryRouter, Route } from 'react-router-dom';
 import axios from 'axios';
+import { GlobalContext } from '../../hooks/useGlobal';
 import ProductsPage from './index';
 import productsPageReducer from './slice';
 import homePageReducer from '../homePage/slice';
@@ -11,100 +13,187 @@ import { retrieveProducts } from './selector';
 
 jest.mock('axios');
 const http = axios as jest.Mocked<typeof axios>;
-const fixture = { _id: 'p1', productName: 'Fixture coffee', productCollection: 'DISH', productPrice: 12, productSize: 'LARGE', productViews: 9, productLikes: 4, isLiked: true, productImages: ['uploads/coffee.jpg'] };
-const drink = { ...fixture, _id: 'p2', productName: 'Fixture drink', productCollection: 'DRINKS', productVolume: 0.5, productImages: [] };
-function setup(data = [fixture, drink], path = '/products') {
-  http.get.mockImplementation((url) => Promise.resolve({ data: url.includes('/member/coffeeshop') ? { memberNick: 'Fixture shop' } : url.includes('/product/all') ? { products: data } : { result: fixture } }));
-  const store = configureStore({ reducer: { homePage: homePageReducer, productsPage: productsPageReducer, ordersPage: ordersPageReducer } });
+const coffee = {
+  _id: 'p1',
+  productName: 'Fixture coffee',
+  productCollection: 'COFFEE',
+  productPrice: 12,
+  productCount: 4,
+  productViews: 9,
+  productLikes: 4,
+  productImages: ['uploads/coffee.jpg'],
+};
+const drink = { ...coffee, _id: 'p2', productName: 'Fixture drink', productCollection: 'DRINK', productImages: [] };
+const smallHot = { _id: 'v1', variantSize: 'SMALL', variantType: 'HOT', variantPrice: 12, variantAvailable: true };
+const largeIce = { _id: 'v2', variantSize: 'LARGE', variantType: 'ICE', variantPrice: 14, variantAvailable: true };
+const context = { authMember: null, setAuthMember: jest.fn(), orderBuilder: new Date(0), setOrderBuilder: jest.fn() };
+const listURL = 'http://localhost:5001/product/all';
+const credentials = { withCredentials: true };
+
+function setup(
+  products: Array<typeof coffee & { productVariants?: typeof smallHot[]; productInventoryMode?: string }> = [coffee, drink],
+) {
+  http.get.mockImplementation(url => Promise.resolve({
+    data: url.includes('/product/all') ? { products } : { result: products[0] },
+  }));
+  const store = configureStore({
+    reducer: { homePage: homePageReducer, productsPage: productsPageReducer, ordersPage: ordersPageReducer },
+  });
   const onAdd = jest.fn();
-  const view = render(<Provider store={store}><MemoryRouter initialEntries={[path]}><Route path="/products"><ProductsPage onAdd={onAdd} /></Route></MemoryRouter></Provider>);
-  return { store, onAdd, ...view };
+  render(
+    <Provider store={store}>
+      <GlobalContext.Provider value={context}>
+        <MemoryRouter initialEntries={['/products']}>
+          <Route path="/products"><ProductsPage onAdd={onAdd} /></Route>
+        </MemoryRouter>
+      </GlobalContext.Provider>
+    </Provider>,
+  );
+  return { store, onAdd };
 }
+
+function selectSort(label: string) {
+  fireEvent.mouseDown(screen.getByRole('combobox', { name: /Sort by/ }));
+  fireEvent.click(screen.getByRole('option', { name: label }));
+}
+
 beforeEach(() => { http.get.mockReset(); });
 
-test('initial inquiry loads every category, with Redux data, cards, and basket payload', async () => {
+test('loads the full menu, displays product data, and adds an unconfigured item without navigating', async () => {
   const { store, onAdd } = setup();
-  expect(screen.getByRole('heading', { name: 'CoffeeShop Menu' })).toBeInTheDocument();
-  expect(await screen.findByRole('button', { name: 'Fixture coffee' })).toBeInTheDocument();
-  expect(http.get).toHaveBeenCalledWith('http://localhost:5001/product/all?order=createdAt&page=1&limit=8');
-  expect(retrieveProducts(store.getState())).toEqual([fixture, drink]);
-  expect(retrieveProducts(store.getState())[0]).toMatchObject({ productLikes: 4, isLiked: true, productViews: 9 });
-  expect(screen.getByRole('img', { name: 'Fixture coffee' })).toHaveStyle({ backgroundImage: 'url(http://localhost:5001/uploads/coffee.jpg)' });
+  expect(screen.getByRole('heading', { name: 'Menu' })).toBeInTheDocument();
+  const coffeeCard = (await screen.findByRole('link', { name: coffee.productName })).closest('article')!;
+  expect(http.get).toHaveBeenCalledWith(`${listURL}?order=createdAt&page=1&limit=8`, credentials);
+  expect(retrieveProducts(store.getState())).toEqual([coffee, drink]);
+  expect(within(coffeeCard).getByRole('img', { name: coffee.productName })).toHaveAttribute('src', 'http://localhost:5001/uploads/coffee.jpg');
   expect(screen.getByRole('img', { name: 'Fixture drink: product image unavailable' })).toBeInTheDocument();
-  expect(screen.getByText('LARGE size')).toBeInTheDocument();
-  expect(screen.getByText('0.5 L')).toBeInTheDocument();
-  expect(screen.getAllByText('$12')).toHaveLength(2);
-  expect(screen.getAllByLabelText('9 views')).toHaveLength(2);
-  fireEvent.click(screen.getByRole('button', { name: 'Add Fixture coffee to basket' }));
-  expect(onAdd).toHaveBeenCalledWith({ _id: 'p1', quantity: 1, name: 'Fixture coffee', price: 12, image: 'uploads/coffee.jpg' });
-  expect(screen.getByRole('heading', { name: 'CoffeeShop Menu' })).toBeInTheDocument();
-  fireEvent.click(screen.getByRole('button', { name: 'Fixture coffee' }));
-  expect(await screen.findByRole('heading', { name: 'Product Detail' })).toBeInTheDocument();
-  expect(http.get).toHaveBeenCalledWith('http://localhost:5001/product/p1', { withCredentials: true });
+  for (const text of ['Coffee', '$12.00', '9 views', '4 likes']) {
+    expect(within(coffeeCard).getByText(text)).toBeInTheDocument();
+  }
+  fireEvent.click(within(coffeeCard).getByRole('button', { name: 'Add Fixture coffee to basket' }));
+  expect(onAdd).toHaveBeenCalledWith(expect.objectContaining({ _id: 'p1', quantity: 1, price: 12, stockLimit: 4 }));
+  expect(screen.getByRole('heading', { name: 'Menu' })).toBeInTheDocument();
 });
 
-test('category and sorting controls preserve filters and reset page', async () => {
+test('sends supported category values in order and removes the category parameter for All', async () => {
   setup();
-  await screen.findByRole('button', { name: 'Fixture coffee' });
-  fireEvent.click(screen.getByRole('button', { name: 'Go to page 2' }));
-  await waitFor(() => expect(http.get).toHaveBeenLastCalledWith(expect.stringContaining('page=2')));
-  for (const [name, collection] of [['Coffee', 'COFFEE'], ['Tea', 'TEA'], ['Dessert', 'DESSERT'], ['Bakery', 'BAKERY'], ['Cold drinks', 'COLD_DRINKS'], ['Other', 'OTHER'], ['Dessert (legacy)', 'DESERT'], ['Drink', 'DRINKS'], ['Salad', 'SALAD'], ['Dish', 'DISH']]) {
-    fireEvent.click(screen.getByRole('button', { name }));
-    await waitFor(() => expect(http.get).toHaveBeenLastCalledWith(expect.stringContaining(`page=1&limit=8&productCollection=${collection}`)));
-    expect(screen.getByRole('button', { name })).toHaveAttribute('aria-pressed', 'true');
+  const filters = within(screen.getByRole('group', { name: 'Product categories' }));
+  expect(filters.getAllByRole('button').map(button => button.textContent)).toEqual(['All', 'Coffee', 'Tea', 'Cake', 'Drink', 'Other']);
+  for (const [label, value] of [['Coffee', 'COFFEE'], ['Tea', 'TEA'], ['Cake', 'CAKE'], ['Drink', 'DRINK'], ['Other', 'OTHER']]) {
+    const filter = filters.getByRole('button', { name: label });
+    fireEvent.click(filter);
+    await waitFor(() => expect(http.get).toHaveBeenLastCalledWith(`${listURL}?order=createdAt&page=1&limit=8&productCollection=${value}`, credentials));
+    expect(filter).toHaveAttribute('aria-pressed', 'true');
   }
-  fireEvent.click(screen.getByRole('button', { name: 'Go to page 2' }));
-  for (const [name, order] of [['Price', 'productPrice'], ['Views', 'productViews'], ['New', 'createdAt']]) {
-    fireEvent.click(screen.getByRole('button', { name }));
-    await waitFor(() => expect(http.get).toHaveBeenLastCalledWith(expect.stringContaining(`order=${order}&page=1`)));
-    expect(screen.getByRole('button', { name })).toHaveAttribute('aria-pressed', 'true');
-  }
+  fireEvent.click(filters.getByRole('button', { name: 'All' }));
+  await waitFor(() => expect(http.get).toHaveBeenLastCalledWith(`${listURL}?order=createdAt&page=1&limit=8`, credentials));
 });
 
-test('search is submitted on click or Enter and clearing resets it while filters remain', async () => {
+test('searches on click and Enter, clears the search, and preserves the category and sort', async () => {
   setup();
-  await screen.findByRole('button', { name: 'Fixture coffee' });
+  await screen.findByRole('link', { name: coffee.productName });
   fireEvent.click(screen.getByRole('button', { name: 'Drink' }));
-  fireEvent.click(screen.getByRole('button', { name: 'Price' }));
-  await waitFor(() => expect(http.get).toHaveBeenLastCalledWith(expect.stringContaining('productCollection=DRINKS')));
-  const search = screen.getByRole('searchbox', { name: 'Search products' });
-  const calls = http.get.mock.calls.length;
+  const sort = screen.getByRole('combobox', { name: /Sort by/ });
+  expect(sort).toHaveTextContent('Newest');
+  selectSort('Most Viewed');
+  await waitFor(() => expect(http.get).toHaveBeenLastCalledWith(expect.stringContaining('order=productViews'), credentials));
+  selectSort('Price');
+  const search = screen.getByRole('searchbox', { name: 'Search our menu' });
   fireEvent.change(search, { target: { value: 'coffee & tea' } });
-  expect(http.get).toHaveBeenCalledTimes(calls);
   fireEvent.click(screen.getByRole('button', { name: 'Search' }));
-  await waitFor(() => expect(http.get).toHaveBeenLastCalledWith('http://localhost:5001/product/all?order=productPrice&page=1&limit=8&productCollection=DRINKS&search=coffee%20%26%20tea'));
+  const filtered = `${listURL}?order=productPrice&page=1&limit=8&productCollection=DRINK`;
+  await waitFor(() => expect(http.get).toHaveBeenLastCalledWith(`${filtered}&search=coffee%20%26%20tea`, credentials));
   fireEvent.change(search, { target: { value: 'latte' } });
-  fireEvent.keyDown(search, { key: 'Enter', code: 'Enter' });
-  await waitFor(() => expect(http.get).toHaveBeenLastCalledWith(expect.stringContaining('&search=latte')));
-  fireEvent.change(search, { target: { value: '' } });
-  await waitFor(() => expect(http.get).toHaveBeenLastCalledWith('http://localhost:5001/product/all?order=productPrice&page=1&limit=8&productCollection=DRINKS'));
+  userEvent.type(search, '{enter}');
+  await waitFor(() => expect(http.get).toHaveBeenLastCalledWith(`${filtered}&search=latte`, credentials));
+  fireEvent.click(screen.getByRole('button', { name: 'Clear search' }));
+  expect(search).toHaveValue('');
+  await waitFor(() => expect(http.get).toHaveBeenLastCalledWith(filtered, credentials));
 });
 
-test('pagination requests previous and next pages; empty list displays original message', async () => {
-  const { unmount } = setup();
-  await screen.findByRole('button', { name: 'Fixture coffee' });
-  const pagination = screen.getByRole('navigation', { name: 'pagination navigation' });
-  fireEvent.click(within(pagination).getByRole('button', { name: 'Go to next page' }));
-  await waitFor(() => expect(http.get).toHaveBeenLastCalledWith(expect.stringContaining('page=2')));
-  fireEvent.click(within(pagination).getByRole('button', { name: 'Go to previous page' }));
-  await waitFor(() => expect(http.get).toHaveBeenLastCalledWith(expect.stringContaining('page=1')));
-  unmount();
-  setup([]);
-  await waitFor(() => expect(screen.getByText('Products are not available!')).toBeInTheDocument());
+test('paginates a full menu, resets pagination on filtering, and avoids an empty next page', async () => {
+  setup();
+  const fullPage = Array.from({ length: 8 }, (_, index) => ({ ...coffee, _id: `coffee-${index}` }));
+  http.get.mockImplementation(url => {
+    const query = new URL(url).searchParams;
+    const products = query.has('productCollection') ? []
+      : query.get('limit') === '1' || query.get('page') === '2' ? [drink]
+      : fullPage;
+    return Promise.resolve({ data: { products } });
+  });
+  // Start an inquiry with the paged responses after the initial request.
+  selectSort('Price');
+  fireEvent.click(await screen.findByRole('button', { name: 'Go to next page' }));
+  expect(await screen.findByRole('link', { name: drink.productName })).toBeInTheDocument();
+  expect(http.get).toHaveBeenLastCalledWith(`${listURL}?order=productPrice&page=2&limit=8`, credentials);
+  expect(screen.getByRole('button', { name: 'Go to next page' })).toBeDisabled();
+
+  fireEvent.click(screen.getByRole('button', { name: 'Cake' }));
+  expect(await screen.findByText('No products available.')).toBeInTheDocument();
+  expect(http.get).toHaveBeenLastCalledWith(`${listURL}?order=productPrice&page=1&limit=8&productCollection=CAKE`, credentials);
+
+  http.get.mockImplementation(url => Promise.resolve({ data: { products: url.includes('limit=1') ? [] : fullPage } }));
+  fireEvent.click(screen.getByRole('button', { name: 'All' }));
+  await waitFor(() => expect(http.get).toHaveBeenLastCalledWith(`${listURL}?order=productPrice&page=9&limit=1`, credentials));
+  expect(await screen.findAllByRole('link', { name: coffee.productName })).toHaveLength(8);
+  expect(screen.queryByRole('navigation', { name: 'Menu pages' })).not.toBeInTheDocument();
 });
 
-test('nested detail route fetches the selected product', async () => {
-  setup([], '/products/p1');
-  expect(await screen.findByRole('heading', { name: 'Product Detail' })).toBeInTheDocument();
-  expect(http.get).toHaveBeenCalledWith('http://localhost:5001/product/p1', { withCredentials: true });
+test('sends configurable items to the existing detail page and adds a sole variant directly', async () => {
+  const { onAdd } = setup([
+    { ...coffee, productInventoryMode: 'SHARED', productVariants: [smallHot, largeIce] },
+    { ...drink, productCollection: 'COFFEE', productInventoryMode: 'SHARED', productVariants: [smallHot] },
+  ]);
+  fireEvent.click(await screen.findByRole('button', { name: 'Add Fixture drink to basket' }));
+  expect(onAdd).toHaveBeenCalledWith(expect.objectContaining({ _id: 'p2', variantId: 'v1', size: 'SMALL', type: 'HOT' }));
+  fireEvent.click(screen.getByRole('link', { name: 'Choose options for Fixture coffee' }));
+  expect(await screen.findByRole('heading', { name: 'Product Details' })).toBeInTheDocument();
+  expect(screen.getByRole('heading', { name: 'Select Size' })).toBeInTheDocument();
+  expect(screen.getByRole('heading', { name: 'Select Type' })).toBeInTheDocument();
+  expect(http.get).toHaveBeenLastCalledWith('http://localhost:5001/product/p1', credentials);
+  fireEvent.click(screen.getByRole('button', { name: 'Large' }));
+  expect(screen.getByText('$14.00')).toBeInTheDocument();
+  expect(screen.getByText('Selected: Large · Ice')).toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: /Add to Basket/i }));
+  expect(onAdd).toHaveBeenLastCalledWith(expect.objectContaining({
+    _id: 'p1', variantId: 'v2', price: 14, size: 'LARGE', type: 'ICE',
+  }));
 });
 
-
-test('a failed category request clears products from the previous category', async () => {
+test('shows a request failure and can retry the current filters', async () => {
   const { store } = setup();
-  await screen.findByRole('button', { name: 'Fixture coffee' });
-  http.get.mockRejectedValueOnce(new Error('No products in this category'));
+  await screen.findByRole('link', { name: coffee.productName });
+  const log = jest.spyOn(console, 'error').mockImplementation(() => {});
+  http.get.mockRejectedValueOnce(new Error('Network unavailable'));
   fireEvent.click(screen.getByRole('button', { name: 'Tea' }));
-  await waitFor(() => expect(retrieveProducts(store.getState())).toEqual([]));
-  expect(screen.getByText('Products are not available!')).toBeInTheDocument();
+  expect(await screen.findByRole('alert')).toHaveTextContent('Unable to load products.');
+  expect(retrieveProducts(store.getState())).toEqual([]);
+  http.get.mockResolvedValueOnce({ data: { products: [] } });
+  fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
+  expect(await screen.findByText('No products available.')).toBeInTheDocument();
+  expect(http.get).toHaveBeenLastCalledWith(`${listURL}?order=createdAt&page=1&limit=8&productCollection=TEA`, credentials);
+  log.mockRestore();
+});
+
+test('supports keyboard sorting and Escape restores focus without changing the sort', async () => {
+  setup();
+  await screen.findByRole('link', { name: coffee.productName });
+  const sort = screen.getByRole('combobox', { name: /Sort by/ });
+  act(() => sort.focus());
+  fireEvent.keyDown(sort, { key: 'ArrowDown' });
+  const newest = screen.getByRole('option', { name: 'Newest' });
+  expect(newest).toHaveAttribute('aria-selected', 'true');
+  expect(newest).toHaveFocus();
+  fireEvent.keyDown(newest, { key: 'ArrowDown' });
+  const price = screen.getByRole('option', { name: 'Price' });
+  expect(price).toHaveFocus();
+  fireEvent.keyDown(price, { key: 'Enter' });
+  await waitFor(() => expect(sort).toHaveTextContent('Price'));
+  expect(http.get).toHaveBeenLastCalledWith(`${listURL}?order=productPrice&page=1&limit=8`, credentials);
+
+  fireEvent.keyDown(sort, { key: ' ' });
+  fireEvent.keyDown(screen.getByRole('option', { name: 'Price' }), { key: 'Escape' });
+  await waitFor(() => expect(screen.queryByRole('listbox')).not.toBeInTheDocument());
+  expect(sort).toHaveFocus();
+  expect(sort).toHaveTextContent('Price');
 });

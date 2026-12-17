@@ -4,6 +4,7 @@ import { Dispatch } from '@reduxjs/toolkit';
 import { Product } from '../../../lib/types/product';
 import { Member } from '../../../lib/types/member';
 import ProductService from '../../service/ProductService';
+import { getBestSellers } from './bestSellers';
 import MemberService from '../../service/MemberService';
 import { setNewDishes, setPopularDishes, setTopUsers } from './slice';
 import Statistics from './Statistics';
@@ -34,7 +35,7 @@ export default function HomePage({ onAdd }: { onAdd?: (item: CardItem) => void }
     setPopularDishes([]); setNewDishes([]); setTopUsers([]);
     setStatus({ popular: 'loading', newMenu: 'loading', customers: 'loading' });
     const product = new ProductService();
-    product.getProducts({ page: 1, limit: 4, order: 'productViews' })
+    getBestSellers(product)
       .then((data: Product[]) => { if (current) { setPopularDishes(data); setStatus(previous => ({ ...previous, popular: 'ready' })); } })
       .catch(() => { if (current) setStatus(previous => ({ ...previous, popular: 'error' })); });
     product.getProducts({ page: 1, limit: 4, order: 'createdAt' })
@@ -50,7 +51,7 @@ export default function HomePage({ onAdd }: { onAdd?: (item: CardItem) => void }
     <a className="skip-link" href="#main">Skip to main content</a>
     <main id="main">
       <Statistics />
-      <PopularDishes onAdd={onAdd} status={status.popular} />
+      <PopularDishes status={status.popular} />
       <NewDishes onAdd={onAdd} status={status.newMenu} />
       <Advertisement />
       <ActiveUsers status={status.customers} />
