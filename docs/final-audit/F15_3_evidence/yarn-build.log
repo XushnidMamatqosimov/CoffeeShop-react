@@ -1,0 +1,29 @@
+yarn run v1.22.22
+warning ../../../package.json: No license field
+warning Skipping preferred cache folder "/Users/xushnid/Library/Caches/Yarn" because it is not writable.
+warning Selected the next writable cache folder in the list, will be "/var/folders/qm/l5s0nds91wz854z7gzvzqfzh0000gn/T/.yarn-cache-501".
+$ react-scripts build
+warning Cannot find a suitable global folder. Tried these: "/usr/local, /Users/xushnid/.yarn"
+Creating an optimized production build...
+Compiled successfully.
+
+File sizes after gzip:
+
+  294.79 kB (+128 B)  build/static/js/main.0eaa8959.js
+  10.09 kB            build/static/css/main.738680ef.css
+  1.79 kB             build/static/js/453.295ee048.chunk.js
+
+The project was built assuming it is hosted at /.
+You can control this with the homepage field in your package.json.
+
+The build folder is ready to be deployed.
+You may serve it with a static server:
+
+  yarn global add serve
+  serve -s build
+
+Find out more about deployment here:
+
+  https://cra.link/deployment
+
+Done in 8.64s.

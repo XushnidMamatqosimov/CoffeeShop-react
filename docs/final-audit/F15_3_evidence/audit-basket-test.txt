@@ -1,0 +1,19 @@
+import { fireEvent, render, screen } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
+import { GlobalContext } from './app/hooks/useGlobal';
+import Basket from './app/components/headers/Basket';
+
+const memberContext = { authMember: null, setAuthMember: jest.fn(), orderBuilder: new Date(0), setOrderBuilder: jest.fn() };
+function showBasket(price: number, image: string | undefined) {
+  const item = { _id: 'synthetic-id', name: 'Synthetic coffee', quantity: 1, price, image };
+  render(<MemoryRouter><GlobalContext.Provider value={memberContext}><Basket cardItems={[item as any]} onAdd={jest.fn()} onRemove={jest.fn()} onDelete={jest.fn()} onDeleteAll={jest.fn()} /></GlobalContext.Provider></MemoryRouter>);
+  fireEvent.click(screen.getByRole('button', { name: 'Savatcha, 1 mahsulot' }));
+}
+test.each([[50, '55.0'], [99.99, '104.99'], [100, '100.0'], [100.01, '100.01'], [150, '150.0']])('basket subtotal %s displays backend total %s', (subtotal, total) => {
+  showBasket(Number(subtotal), 'synthetic.png');
+  expect(screen.getByText(/Jami:/)).toHaveTextContent(`Jami: $${total}`);
+});
+test('basket renders a product with no image returned by the catalog', () => {
+  showBasket(10, undefined);
+  expect(screen.getByText('Synthetic coffee')).toBeInTheDocument();
+});

@@ -1,0 +1,103 @@
+yarn run v1.22.22
+warning Skipping preferred cache folder "/Users/xushnid/Library/Caches/Yarn" because it is not writable.
+warning Selected the next writable cache folder in the list, will be "/var/folders/qm/l5s0nds91wz854z7gzvzqfzh0000gn/T/.yarn-cache-501".
+$ react-scripts test --watchAll=false --runInBand src/audit-basket.test.tsx
+warning Cannot find a suitable global folder. Tried these: "/usr/local, /Users/xushnid/.yarn"
+FAIL src/audit-basket.test.tsx
+  ✓ basket subtotal 50 displays backend total 55.0 (75 ms)
+  ✕ basket subtotal 99.99 displays backend total 104.99 (24 ms)
+  ✓ basket subtotal 100 displays backend total 100.0 (18 ms)
+  ✕ basket subtotal 100.01 displays backend total 100.01 (19 ms)
+  ✓ basket subtotal 150 displays backend total 150.0 (19 ms)
+  ✕ basket renders a product with no image returned by the catalog (9 ms)
+
+  ● basket subtotal 99.99 displays backend total 104.99
+
+    expect(element).toHaveTextContent()
+
+    Expected element to have text content:
+      Jami: $104.99
+    Received:
+      Jami: $105.0
+
+      12 | test.each([[50, '55.0'], [99.99, '104.99'], [100, '100.0'], [100.01, '100.01'], [150, '150.0']])('basket subtotal %s displays backend total %s', (subtotal, total) => {
+      13 |   showBasket(Number(subtotal), 'synthetic.png');
+    > 14 |   expect(screen.getByText(/Jami:/)).toHaveTextContent(`Jami: $${total}`);
+         |                                     ^
+      15 | });
+      16 | test('basket renders a product with no image returned by the catalog', () => {
+      17 |   showBasket(10, undefined);
+
+      at src/audit-basket.test.tsx:14:37
+      at TestScheduler.scheduleTests (../../../../Users/xushnid/Desktop/MIT/CoffeeShop-react/node_modules/@jest/core/build/TestScheduler.js:333:13)
+      at runJest (../../../../Users/xushnid/Desktop/MIT/CoffeeShop-react/node_modules/@jest/core/build/runJest.js:404:19)
+      at _run10000 (../../../../Users/xushnid/Desktop/MIT/CoffeeShop-react/node_modules/@jest/core/build/cli/index.js:320:7)
+      at runCLI (../../../../Users/xushnid/Desktop/MIT/CoffeeShop-react/node_modules/@jest/core/build/cli/index.js:173:3)
+
+  ● basket subtotal 100.01 displays backend total 100.01
+
+    expect(element).toHaveTextContent()
+
+    Expected element to have text content:
+      Jami: $100.01
+    Received:
+      Jami: $100.0
+
+      12 | test.each([[50, '55.0'], [99.99, '104.99'], [100, '100.0'], [100.01, '100.01'], [150, '150.0']])('basket subtotal %s displays backend total %s', (subtotal, total) => {
+      13 |   showBasket(Number(subtotal), 'synthetic.png');
+    > 14 |   expect(screen.getByText(/Jami:/)).toHaveTextContent(`Jami: $${total}`);
+         |                                     ^
+      15 | });
+      16 | test('basket renders a product with no image returned by the catalog', () => {
+      17 |   showBasket(10, undefined);
+
+      at src/audit-basket.test.tsx:14:37
+      at TestScheduler.scheduleTests (../../../../Users/xushnid/Desktop/MIT/CoffeeShop-react/node_modules/@jest/core/build/TestScheduler.js:333:13)
+      at runJest (../../../../Users/xushnid/Desktop/MIT/CoffeeShop-react/node_modules/@jest/core/build/runJest.js:404:19)
+      at _run10000 (../../../../Users/xushnid/Desktop/MIT/CoffeeShop-react/node_modules/@jest/core/build/cli/index.js:320:7)
+      at runCLI (../../../../Users/xushnid/Desktop/MIT/CoffeeShop-react/node_modules/@jest/core/build/cli/index.js:173:3)
+
+  ● basket renders a product with no image returned by the catalog
+
+    TypeError: Cannot read properties of undefined (reading 'replace')
+
+      49 |         {cardItems.length === 0 ? <p>Savatcha bo‘sh.</p> : <>
+      50 |           <Box className="orders-main-wrapper"><Box className="orders-wrapper">{cardItems.map((item) => <Box className="basket-info-box" key={item._id}>
+    > 51 |             <img className="product-img" src={`${serverApi}/${item.image.replace(/^\/+/, '')}`} alt={item.name} />
+         |                                                                          ^
+      52 |             <Box><strong className="product-name">{item.name}</strong><p className="product-price">${item.price} × {item.quantity}</p><Box className="col-2"><button className="remove" type="button" aria-label={`${item.name} miqdorini kamaytirish`} onClick={() => onRemove(item)}>−</button><span>{item.quantity}</span><button className="add" type="button" aria-label={`${item.name} miqdorini oshirish`} onClick={() => onAdd(item)}>+</button><IconButton className="cancel-btn" aria-label={`${item.name}ni o‘chirish`} onClick={() => onDelete(item)}><DeleteOutlineIcon fontSize="small" /></IconButton></Box></Box>
+      53 |           </Box>)}</Box></Box>
+      54 |           <div className="basket-order"><p className="price">Mahsulotlar: ${itemsPrice.toFixed(1)}</p><p>Yetkazish: ${shippingCost.toFixed(1)}</p><p><strong>Jami: ${totalPrice}</strong></p><Button variant="contained" fullWidth onClick={proceedOrderHandler}>Buyurtma berish</Button></div>
+
+      at map (src/app/components/headers/Basket.tsx:51:74)
+          at Array.map (<anonymous>)
+      at Basket (src/app/components/headers/Basket.tsx:50:91)
+      at Object.react_stack_bottom_frame (../../../../Users/xushnid/Desktop/MIT/CoffeeShop-react/node_modules/react-dom/cjs/react-dom-client.development.js:28571:20)
+      at renderWithHooks (../../../../Users/xushnid/Desktop/MIT/CoffeeShop-react/node_modules/react-dom/cjs/react-dom-client.development.js:8030:22)
+      at updateFunctionComponent (../../../../Users/xushnid/Desktop/MIT/CoffeeShop-react/node_modules/react-dom/cjs/react-dom-client.development.js:10569:19)
+      at beginWork (../../../../Users/xushnid/Desktop/MIT/CoffeeShop-react/node_modules/react-dom/cjs/react-dom-client.development.js:12205:18)
+      at runWithFiberInDEV (../../../../Users/xushnid/Desktop/MIT/CoffeeShop-react/node_modules/react-dom/cjs/react-dom-client.development.js:1048:13)
+      at performUnitOfWork (../../../../Users/xushnid/Desktop/MIT/CoffeeShop-react/node_modules/react-dom/cjs/react-dom-client.development.js:19176:22)
+      at workLoopSync (../../../../Users/xushnid/Desktop/MIT/CoffeeShop-react/node_modules/react-dom/cjs/react-dom-client.development.js:19004:41)
+      at renderRootSync (../../../../Users/xushnid/Desktop/MIT/CoffeeShop-react/node_modules/react-dom/cjs/react-dom-client.development.js:18985:11)
+      at performWorkOnRoot (../../../../Users/xushnid/Desktop/MIT/CoffeeShop-react/node_modules/react-dom/cjs/react-dom-client.development.js:18094:35)
+      at performWorkOnRootViaSchedulerTask (../../../../Users/xushnid/Desktop/MIT/CoffeeShop-react/node_modules/react-dom/cjs/react-dom-client.development.js:20665:7)
+      at flushActQueue (../../../../Users/xushnid/Desktop/MIT/CoffeeShop-react/node_modules/react/cjs/react.development.js:664:34)
+      at Object.<anonymous>.process.env.NODE_ENV.exports.act (../../../../Users/xushnid/Desktop/MIT/CoffeeShop-react/node_modules/react/cjs/react.development.js:960:10)
+      at ../../../../Users/xushnid/Desktop/MIT/CoffeeShop-react/node_modules/@testing-library/react/dist/act-compat.js:46:25
+      at renderRoot (../../../../Users/xushnid/Desktop/MIT/CoffeeShop-react/node_modules/@testing-library/react/dist/pure.js:198:26)
+      at render (../../../../Users/xushnid/Desktop/MIT/CoffeeShop-react/node_modules/@testing-library/react/dist/pure.js:300:10)
+      at showBasket (src/audit-basket.test.tsx:9:9)
+      at Object.<anonymous> (src/audit-basket.test.tsx:17:3)
+      at TestScheduler.scheduleTests (../../../../Users/xushnid/Desktop/MIT/CoffeeShop-react/node_modules/@jest/core/build/TestScheduler.js:333:13)
+      at runJest (../../../../Users/xushnid/Desktop/MIT/CoffeeShop-react/node_modules/@jest/core/build/runJest.js:404:19)
+      at _run10000 (../../../../Users/xushnid/Desktop/MIT/CoffeeShop-react/node_modules/@jest/core/build/cli/index.js:320:7)
+      at runCLI (../../../../Users/xushnid/Desktop/MIT/CoffeeShop-react/node_modules/@jest/core/build/cli/index.js:173:3)
+
+Test Suites: 1 failed, 1 total
+Tests:       3 failed, 3 passed, 6 total
+Snapshots:   0 total
+Time:        1.479 s
+Ran all test suites matching /src\/audit-basket.test.tsx/i.
+error Command failed with exit code 1.
+info Visit https://yarnpkg.com/en/docs/cli/run for documentation about this command.

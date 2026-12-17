@@ -3,7 +3,7 @@ import { Box, Button, Container, Rating, Stack } from '@mui/material';
 import CoffeeOutlinedIcon from '@mui/icons-material/CoffeeOutlined';
 import RemoveRedEyeIcon from '@mui/icons-material/RemoveRedEye';
 import ShoppingCartOutlinedIcon from '@mui/icons-material/ShoppingCartOutlined';
-import { Dispatch, createSelector } from '@reduxjs/toolkit';
+import { createSelector } from '@reduxjs/toolkit';
 import { useDispatch, useSelector } from 'react-redux';
 import { useParams } from 'react-router-dom';
 import { FreeMode, Navigation, Thumbs, A11y } from 'swiper/modules';
@@ -12,8 +12,6 @@ import 'swiper/css';
 import 'swiper/css/navigation';
 import '../../../css/products.css';
 import { serverApi } from '../../../lib/config';
-import { Member } from '../../../lib/types/member';
-import { Product } from '../../../lib/types/product';
 import { CardItem } from '../../../lib/types/search';
 import Divider from '../../components/divider';
 import MemberService from '../../service/MemberService';
@@ -21,10 +19,6 @@ import ProductService from '../../service/ProductService';
 import { retrieveChosenProduct, retrieveCoffeeShop } from './selector';
 import { setChosenProduct, setCoffeeShop } from './slice';
 
-const actionDispatch = (dispatch: Dispatch) => ({
-  setCoffeeShop: (data: Member) => dispatch(setCoffeeShop(data)),
-  setChosenProduct: (data: Product) => dispatch(setChosenProduct(data)),
-});
 const chosenProductRetriever = createSelector(retrieveChosenProduct, (chosenProduct) => ({ chosenProduct }));
 const coffeeShopRetriever = createSelector(retrieveCoffeeShop, (coffeeShop) => ({ coffeeShop }));
 
@@ -33,18 +27,25 @@ interface ChosenProductProps { onAdd: (item: CardItem) => void }
 export default function ChosenProduct(props: ChosenProductProps) {
   const { onAdd } = props;
   const { productId } = useParams<{ productId: string }>();
-  const { setCoffeeShop, setChosenProduct } = actionDispatch(useDispatch());
+  const dispatch = useDispatch();
   const { chosenProduct } = useSelector(chosenProductRetriever);
   const { coffeeShop } = useSelector(coffeeShopRetriever);
 
   useEffect(() => {
+    let current = true;
     const product = new ProductService();
-    product.getProduct(productId).then((data) => setChosenProduct(data)).catch(() => { /* ProductService reports a sanitized failure. */ });
-    const member = new MemberService();
-    member.getCoffeeShop().then((data) => setCoffeeShop(data)).catch(() => { /* MemberService reports a sanitized failure. */ });
-  }, []);
+    product.getProduct(productId).then((data) => { if (current) dispatch(setChosenProduct(data)); }).catch(() => { /* ProductService reports a sanitized failure. */ });
+    return () => { current = false; };
+  }, [dispatch, productId]);
 
-  if (!chosenProduct) return null;
+  useEffect(() => {
+    let current = true;
+    const member = new MemberService();
+    member.getCoffeeShop().then((data) => { if (current) dispatch(setCoffeeShop(data)); }).catch(() => { /* MemberService reports a sanitized failure. */ });
+    return () => { current = false; };
+  }, [dispatch]);
+
+  if (!chosenProduct || chosenProduct._id !== productId) return null;
   const productImages = Array.isArray(chosenProduct.productImages) ? chosenProduct.productImages.filter((image) => typeof image === 'string' && image.trim() !== '') : [];
   const firstImage = Array.isArray(chosenProduct.productImages) && typeof chosenProduct.productImages[0] === 'string' && chosenProduct.productImages[0].trim() ? chosenProduct.productImages[0] : undefined;
 

@@ -1,7 +1,8 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { configureStore } from '@reduxjs/toolkit';
 import { Provider } from 'react-redux';
-import { MemoryRouter, Route } from 'react-router-dom';
+import { MemoryRouter, Route, Router } from 'react-router-dom';
+import { createMemoryHistory } from 'history';
 import axios from 'axios';
 import type { Swiper as SwiperInstance } from 'swiper';
 import ProductsPage from './index';
@@ -23,6 +24,27 @@ function setup(item: unknown = product) {
   return { store, onAdd, ...result };
 }
 beforeEach(() => { http.get.mockReset(); });
+
+test('changing product ignores an outdated response without refetching the shop', async () => {
+  let resolveFirst!: (value: { data: { result: typeof product } }) => void;
+  const first = new Promise<{ data: { result: typeof product } }>((resolve) => { resolveFirst = resolve; });
+  const secondProduct = { ...product, _id: 'second-id', productName: 'Second latte' };
+  http.get.mockImplementation((url) => {
+    if (url.includes('/member/coffeeshop')) return Promise.resolve({ data: shop });
+    return url.endsWith('/fixture-id') ? first : Promise.resolve({ data: { result: secondProduct } });
+  });
+  const store = configureStore({ reducer: { homePage: homePageReducer, productsPage: productsPageReducer, ordersPage: ordersPageReducer } });
+  const history = createMemoryHistory({ initialEntries: ['/products/fixture-id'] });
+  render(<Provider store={store}><Router history={history}><Route path="/products"><ProductsPage onAdd={jest.fn()} /></Route></Router></Provider>);
+
+  act(() => { history.push('/products/second-id'); });
+  expect(await screen.findByText('Second latte')).toBeInTheDocument();
+  await act(async () => { resolveFirst({ data: { result: product } }); await first; });
+  expect(retrieveChosenProduct(store.getState())).toEqual(secondProduct);
+  expect(screen.queryByText('Fixture latte')).not.toBeInTheDocument();
+  expect(http.get.mock.calls.filter(([url]) => url.includes('/member/coffeeshop'))).toHaveLength(1);
+  expect(http.get).toHaveBeenCalledTimes(3);
+});
 
 test('detail fetches both original services, dispatches data, renders real fields and basket payload', async () => {
   const { store, onAdd } = setup();

@@ -1,0 +1,5 @@
+# Context and application initialization
+
+`src/index.tsx:18-30` composes StrictMode → Redux Provider → ContextProvider → Material ThemeProvider → Joy CssVarsProvider → CssBaseline → BrowserRouter → App. Context provides authMember, setAuthMember, orderBuilder and setOrderBuilder (`src/app/context/ContextProvider.tsx`, `src/app/hooks/useGlobal.ts`). Existing mocked tests cover guest/cookie restoration, login/signup/logout, profile synchronization and orderBuilder updates. Browser mounting and real cookie behavior were not verified.
+
+FR-CACHE: the test `ContextProvider.test.tsx:69` verifies malformed cached member JSON throws when a cookie exists. `ContextProvider.tsx:8-12` parses directly with no fallback. Separately `useBasket.test.ts:48` confirms the same problem for malformed cardData. A corrupted cache can prevent initialization. The existing test on a missing-cookie rerender also verifies memberData is removed while in-memory authMember remains populated; assess session behavior with an isolated browser before changing it.

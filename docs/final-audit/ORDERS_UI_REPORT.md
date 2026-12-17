@@ -1,0 +1,5 @@
+# Orders UI
+
+Mocked `ordersPage/index.test.tsx` passed for initial PAUSE/PROCESS/FINISH retrieval and Redux dispatch, historical item prices, quantities and totals, cancellation confirmation, demo PROCESS transition, FINISH transition, pending action lock, failure feedback, account changes and outdated responses. `Basket.test.tsx` verifies mocked checkout clears basket, updates orderBuilder and navigates to `/orders`. Actual account, API, database and payment journeys were not run in this audit.
+
+`PausedOrders.tsx` confirms cancel and generic demo payment before requesting DELETE/PROCESS; `ProcessOrders.tsx` confirms FINISH; completed cards have no payment/cancel actions. `ProcessOrders.tsx` displays `moment()` as “Displayed time”, not an order-created or order-updated timestamp; the intended order-history timestamp is not shown, and its requirement remains unverified. Existing backend F15.2 report found repeated PROCESS could award extra points; frontend action lock does not prove backend idempotency. Payco and KakaoPay options were not found.

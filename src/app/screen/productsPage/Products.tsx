@@ -9,7 +9,6 @@ import { Box, Button, Container, Stack } from '@mui/material';
 import Badge from '@mui/material/Badge';
 import Pagination from '@mui/material/Pagination';
 import PaginationItem from '@mui/material/PaginationItem';
-import { Dispatch } from '@reduxjs/toolkit';
 import { ChangeEvent, useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { createSelector } from 'reselect';
@@ -22,13 +21,18 @@ import ProductService from '../../service/ProductService';
 import { retrieveProducts } from './selector';
 import { setProducts } from './slice';
 
-const actionDispatch = (dispatch: Dispatch) => ({ setProducts: (data: Product[]) => dispatch(setProducts(data)) });
 const productRetriever = createSelector(retrieveProducts, (products) => ({ products }));
 interface ProductsProps { onAdd: (item: CardItem) => void }
 
 const categories = [
+  { label: 'All', value: undefined },
+  { label: 'Coffee', value: ProductCollection.COFFEE },
+  { label: 'Tea', value: ProductCollection.TEA },
+  { label: 'Dessert', value: ProductCollection.DESSERT },
+  { label: 'Bakery', value: ProductCollection.BAKERY },
+  { label: 'Cold drinks', value: ProductCollection.COLD_DRINKS },
   { label: 'Other', value: ProductCollection.OTHER },
-  { label: 'Dessert', value: ProductCollection.DESERT },
+  { label: 'Dessert (legacy)', value: ProductCollection.DESERT },
   { label: 'Drink', value: ProductCollection.DRINKS },
   { label: 'Salad', value: ProductCollection.SALAD },
   { label: 'Dish', value: ProductCollection.DISH },
@@ -37,24 +41,28 @@ const sorting = [{ label: 'New', value: 'createdAt' }, { label: 'Price', value: 
 
 export default function Products(props: ProductsProps) {
   const { onAdd } = props;
-  const { setProducts } = actionDispatch(useDispatch());
+  const dispatch = useDispatch();
   const { products } = useSelector(productRetriever);
-  const [productSearch, setProductSearch] = useState<ProductInquiry>({ page: 1, limit: 8, order: 'createdAt', productCollection: ProductCollection.DISH, search: '' });
+  const [productSearch, setProductSearch] = useState<ProductInquiry>({ page: 1, limit: 8, order: 'createdAt', search: '' });
   const [searchText, setSearchText] = useState<string>('');
   const history = useHistory();
 
   useEffect(() => {
+    let current = true;
     const productService = new ProductService();
-    productService.getProducts(productSearch).then((data: Product[]) => setProducts(data)).catch(() => { /* ProductService reports a sanitized failure. */ });
-  }, [productSearch]);
+    productService.getProducts(productSearch)
+      .then((data: Product[]) => { if (current) dispatch(setProducts(data)); })
+      .catch(() => { if (current) dispatch(setProducts([])); });
+    return () => { current = false; };
+  }, [dispatch, productSearch]);
   useEffect(() => {
-    if (searchText === '') { productSearch.search = ''; setProductSearch({ ...productSearch }); }
+    if (searchText === '') setProductSearch((current) => current.search === '' ? current : { ...current, search: '' });
   }, [searchText]);
 
-  const searchCollectionHandler = (collection: ProductCollection) => { productSearch.page = 1; productSearch.productCollection = collection; setProductSearch({ ...productSearch }); };
-  const searchOrderHandler = (order: string) => { productSearch.page = 1; productSearch.order = order; setProductSearch({ ...productSearch }); };
-  const searchProductHandler = () => { productSearch.search = searchText; setProductSearch({ ...productSearch }); };
-  const paginationHandler = (_event: ChangeEvent<unknown>, value: number) => { productSearch.page = value; setProductSearch({ ...productSearch }); };
+  const searchCollectionHandler = (collection: ProductCollection | undefined) => setProductSearch((current) => ({ ...current, page: 1, productCollection: collection }));
+  const searchOrderHandler = (order: string) => setProductSearch((current) => ({ ...current, page: 1, order }));
+  const searchProductHandler = () => setProductSearch((current) => ({ ...current, search: searchText }));
+  const paginationHandler = (_event: ChangeEvent<unknown>, value: number) => setProductSearch((current) => ({ ...current, page: value }));
   const chooseDishHandler = (id: string) => { history.push(`/products/${id}`); };
 
   return <main className="products">
@@ -67,7 +75,7 @@ export default function Products(props: ProductsProps) {
         {sorting.map(({ label, value }) => <Button key={value} variant="contained" color={productSearch.order === value ? 'primary' : 'secondary'} className="order" aria-pressed={productSearch.order === value} onClick={() => searchOrderHandler(value)}>{label}</Button>)}
       </Stack></Stack>
       <Stack className="list-category-section"><Stack className="product-category"><div className="category-main" aria-label="Product categories">
-        {categories.map(({ label, value }) => <Button key={value} variant="contained" color={productSearch.productCollection === value ? 'primary' : 'secondary'} aria-pressed={productSearch.productCollection === value} onClick={() => searchCollectionHandler(value)}>{label}</Button>)}
+        {categories.map(({ label, value }) => <Button key={value ?? 'all'} variant="contained" color={productSearch.productCollection === value ? 'primary' : 'secondary'} aria-pressed={productSearch.productCollection === value} onClick={() => searchCollectionHandler(value)}>{label}</Button>)}
       </div></Stack>
       <Stack className="product-wrapper">
         {products.length !== 0 ? products.map((product: Product) => {

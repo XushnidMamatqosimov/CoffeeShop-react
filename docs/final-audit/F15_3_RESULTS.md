@@ -1,0 +1,20 @@
+# F15.3 frontend results
+
+The frontend is **not ready for unrestricted F15.4 end-to-end testing**: the existing suite has one failing fixture, basket component checks expose incorrect decimal totals and an image-less product crash, and a failed detail request has no user-facing state. Fix or explicitly accept these findings before full E2E. Targeted E2E planning can proceed.
+
+Grouped matrix: 30 entries, 15 PASS, 7 FAIL, 7 BLOCKED, 1 SKIPPED. These grouped entries are not additive to the 116 executed individual Jest test cases. See FRONTEND_FUNCTIONAL_REPORT.md for all entries.
+
+Full suite command `CI=true yarn test --watchAll=false`: exit 1; 15 suites (14 passed, 1 failed), 109 tests (108 passed, 1 failed, 0 skipped), 0 snapshots. The failure is `src/App.test.tsx`, “nested product route and divider retain the original layout”: unable to find heading `Product Detail`. The test routes to `/products/example`, while its mocked product has `_id: coffee-1`; `ChosenProduct.tsx:48` hides a response whose ID does not match. Other matching-ID detail tests pass. This establishes a fixture mismatch, not a proven live product-route failure.
+
+Passed suite files: `src/app/store.test.tsx`, `src/app/screen/productsPage/ChosenProduct.test.tsx`, `src/app/screen/homePage/additionalSections.test.tsx`, `src/app/components/divider/index.test.tsx`, `src/app/hooks/useBasket.test.ts`, `src/app/screen/homePage/index.test.tsx`, `src/app/MaterailTheme/index.test.tsx`, `src/app/screen/ordersPage/index.test.tsx`, `src/app/services.test.ts`, `src/app/context/ContextProvider.test.tsx`, `src/app/components/headers/Basket.test.tsx`, `src/app/screen/userPape/index.test.tsx`, `src/app/screen/helpPage/index.test.tsx`, and `src/app/screen/productsPage/Products.test.tsx`. Console logs from intentionally rejected mocked requests are captured in the full log; they are not proof of a browser runtime error.
+
+Two additional independent audit suites ran in a temporary copy with synthetic fixtures and installed dependencies: `audit-basket` exit 1, 6 tests: 3 passed / 3 failed; `audit-detail` exit 1, 1 test: 0 passed / 1 failed. Across all three commands: **116 executed test cases: 111 passed, 5 failed, 0 skipped**. No live requests or database mutations were performed. The temporary tests are reproduced as `.txt` evidence so Jest does not discover them as project tests.
+
+`yarn tsc --noEmit` exited 0 with no TypeScript errors. `yarn build` exited 0, “Compiled successfully”, with **0 ESLint warnings** and no missing import/dependency errors. The prior F15.1A three Hook warnings remain resolved. Yarn warned about an ancestor package license field, unavailable preferred cache, and unavailable global folder; it used a writable temporary cache. Production output: main JS 294.79 kB gzip, CSS 10.09 kB, chunk 1.79 kB.
+
+No browser was available from the browser plugin, after discovery and troubleshooting. Ports 5001 and 5002 had no listening processes when checked. The app was not started and no live backend or database was accessed. Runtime, browser, and integration claims are BLOCKED; component results below use Jest/jsdom and mocked responses.
+
+F15.2 report exists in the backend checkout. Standalone F15.1 and F15.1A report files were not found; earlier conversation records describe successful builds and the three Hook corrections. F15.2 found a 404 empty-product result, duplicate backend PROCESS points and basket decimal mismatch. Current source still shows the backend 404 and repeated PROCESS behavior; the current Products component now clears products on a failed request, so the old claim that it necessarily retains the old list no longer applies. The backend findings were not re-executed against a live database in F15.3. Existing developer changes were preserved.
+
+
+See FRONTEND_BUG_REPORT.md and the individual reports. Requirements: English PARTIALLY IMPLEMENTED; Uzbek PARTIALLY IMPLEMENTED; Korean NOT IMPLEMENTED; generic demo payment IMPLEMENTED in mocked UI only; Payco and KakaoPay NOT IMPLEMENTED; contact delivery NOT IMPLEMENTED. Current frontend Like/Unlike controls and methods are absent. Live results remain blocked.

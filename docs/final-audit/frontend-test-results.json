@@ -1,0 +1,244 @@
+{
+  "date": "2026-12-17",
+  "evidence_scope": "Jest/jsdom with mocked API and synthetic fixtures; no browser or live integration",
+  "commands": {
+    "test": {
+      "command": "CI=true yarn test --watchAll=false",
+      "exit": 1,
+      "suites": 15,
+      "suites_passed": 14,
+      "suites_failed": 1,
+      "tests": 109,
+      "passed": 108,
+      "failed": 1,
+      "skipped": 0
+    },
+    "audit_basket": {
+      "exit": 1,
+      "tests": 6,
+      "passed": 3,
+      "failed": 3
+    },
+    "audit_detail": {
+      "exit": 1,
+      "tests": 1,
+      "passed": 0,
+      "failed": 1
+    },
+    "tsc": {
+      "exit": 0,
+      "errors": 0
+    },
+    "build": {
+      "exit": 0,
+      "eslint_warnings": 0
+    }
+  },
+  "executed_test_cases": {
+    "total": 116,
+    "passed": 111,
+    "failed": 5,
+    "skipped": 0
+  },
+  "grouped_matrix": {
+    "total": 30,
+    "counts": {
+      "PASS": 15,
+      "FAIL": 7,
+      "BLOCKED": 7,
+      "SKIPPED": 1
+    },
+    "entries": [
+      {
+        "id": "INIT",
+        "status": "PASS",
+        "scope": "Mocked React/provider and routing smoke tests",
+        "evidence": "src/App.test.tsx; src/app/MaterailTheme/index.test.tsx"
+      },
+      {
+        "id": "REDUX",
+        "status": "PASS",
+        "scope": "Reducer, actions, selectors and typed hooks with synthetic fixtures",
+        "evidence": "src/app/store.test.tsx"
+      },
+      {
+        "id": "CONTEXT",
+        "status": "PASS",
+        "scope": "Guest/restored state and setter tests",
+        "evidence": "src/app/context/ContextProvider.test.tsx; mocked cookie"
+      },
+      {
+        "id": "AUTH",
+        "status": "PASS",
+        "scope": "Login, signup, logout and failure components with mocked Axios",
+        "evidence": "src/App.test.tsx"
+      },
+      {
+        "id": "NAV",
+        "status": "PASS",
+        "scope": "Home/other navbar and account menu with mocks",
+        "evidence": "src/App.test.tsx"
+      },
+      {
+        "id": "HOME",
+        "status": "PASS",
+        "scope": "Home data dispatch, empty states, carousel and StrictMode request tests",
+        "evidence": "src/app/screen/homePage/*.test.tsx"
+      },
+      {
+        "id": "CATALOG",
+        "status": "PASS",
+        "scope": "Search, sorting, pagination and Redux rendering with mocks",
+        "evidence": "src/app/screen/productsPage/Products.test.tsx"
+      },
+      {
+        "id": "DETAIL-RACE",
+        "status": "PASS",
+        "scope": "Different product ID and stale response guard with mocks",
+        "evidence": "src/app/screen/productsPage/ChosenProduct.test.tsx"
+      },
+      {
+        "id": "BASKET-CORE",
+        "status": "PASS",
+        "scope": "Add, remove, persistence and checkout success/failure under mocks",
+        "evidence": "src/app/hooks/useBasket.test.ts; src/App.test.tsx"
+      },
+      {
+        "id": "ORDER-UI",
+        "status": "PASS",
+        "scope": "Status loading, confirmations, failures, account switching and stale responses using mocks",
+        "evidence": "src/app/screen/ordersPage/index.test.tsx"
+      },
+      {
+        "id": "PROFILE",
+        "status": "PASS",
+        "scope": "Mocked image preview, profile persistence and account-switch safeguards",
+        "evidence": "src/app/screen/userPape/index.test.tsx"
+      },
+      {
+        "id": "HELP",
+        "status": "PASS",
+        "scope": "Mocked/component terms, FAQ and demonstration-only contact",
+        "evidence": "src/app/screen/helpPage/index.test.tsx"
+      },
+      {
+        "id": "SERVICES",
+        "status": "PASS",
+        "scope": "Mock Axios URL, body, wrappers, credentials and errors",
+        "evidence": "src/app/services.test.ts"
+      },
+      {
+        "id": "TSC",
+        "status": "PASS",
+        "scope": "yarn tsc --noEmit exit 0",
+        "evidence": "F15_3_evidence/yarn-tsc.log"
+      },
+      {
+        "id": "BUILD",
+        "status": "PASS",
+        "scope": "yarn build exit 0, zero ESLint warnings",
+        "evidence": "F15_3_evidence/yarn-build.log"
+      },
+      {
+        "id": "TEST-FIXTURE",
+        "status": "FAIL",
+        "scope": "Full-suite nested detail test uses mismatched URL and product fixture ID",
+        "evidence": "F15_3_evidence/yarn-test.log; src/App.test.tsx:22,187"
+      },
+      {
+        "id": "BASKET-DEC-1",
+        "status": "FAIL",
+        "scope": "99.99 subtotal displays 105.0 rather than 104.99",
+        "evidence": "F15_3_evidence/audit-basket.log"
+      },
+      {
+        "id": "BASKET-DEC-2",
+        "status": "FAIL",
+        "scope": "100.01 subtotal displays 100.0 rather than 100.01",
+        "evidence": "F15_3_evidence/audit-basket.log"
+      },
+      {
+        "id": "BASKET-IMAGE",
+        "status": "FAIL",
+        "scope": "Synthetic product with undefined image throws TypeError in Basket",
+        "evidence": "F15_3_evidence/audit-basket.log"
+      },
+      {
+        "id": "DETAIL-ERROR",
+        "status": "FAIL",
+        "scope": "Rejected detail request results in an empty component and no alert",
+        "evidence": "F15_3_evidence/audit-detail.log"
+      },
+      {
+        "id": "BASKET-BATCH",
+        "status": "FAIL",
+        "scope": "Existing passing regression test confirms first update lost in one React batch",
+        "evidence": "src/app/hooks/useBasket.test.ts:55-59"
+      },
+      {
+        "id": "CACHE-JSON",
+        "status": "FAIL",
+        "scope": "Existing tests confirm malformed member or basket JSON throws on initialization",
+        "evidence": "src/app/hooks/useBasket.test.ts:48; src/app/context/ContextProvider.test.tsx:69"
+      },
+      {
+        "id": "LIKE-UI",
+        "status": "BLOCKED",
+        "scope": "Like/unlike interaction tests cannot execute: no frontend controls or service methods",
+        "evidence": "source inspection, src/app/service/ProductService.ts"
+      },
+      {
+        "id": "BROWSER",
+        "status": "BLOCKED",
+        "scope": "Browser rendering, console, request and visual runtime checks",
+        "evidence": "No browser available from browser plugin"
+      },
+      {
+        "id": "LIVE-INTEGRATION",
+        "status": "BLOCKED",
+        "scope": "Live authentication, API and database integration",
+        "evidence": "No running frontend/backend on requested ports; no isolated live database configured for this run"
+      },
+      {
+        "id": "E2E-ORDERS",
+        "status": "BLOCKED",
+        "scope": "Real navigation and isolated account order lifecycle",
+        "evidence": "Mocked tests and F15.2 synthetic backend tests are not current end-to-end evidence"
+      },
+      {
+        "id": "ENGAGEMENT-LIVE",
+        "status": "BLOCKED",
+        "scope": "Authenticated Like/Unlike and views persistence in current frontend",
+        "evidence": "No isolated running integration; frontend controls absent"
+      },
+      {
+        "id": "BROWSER-HISTORY",
+        "status": "BLOCKED",
+        "scope": "Browser back/forward, refresh and network timing",
+        "evidence": "No browser available"
+      },
+      {
+        "id": "A11Y-VISUAL",
+        "status": "BLOCKED",
+        "scope": "Visual keyboard focus, contrast and responsive behavior",
+        "evidence": "No browser available"
+      },
+      {
+        "id": "SKIP-REAL-DATA",
+        "status": "SKIPPED",
+        "scope": "Developer database records and real account interactions",
+        "evidence": "Intentionally avoided to preserve data"
+      }
+    ]
+  },
+  "requirements": {
+    "English": "PARTIALLY IMPLEMENTED",
+    "Uzbek": "PARTIALLY IMPLEMENTED",
+    "Korean": "NOT IMPLEMENTED",
+    "generic_demo_payment": "IMPLEMENTED (mocked UI only)",
+    "Payco": "NOT IMPLEMENTED",
+    "KakaoPay": "NOT IMPLEMENTED",
+    "contact_delivery": "NOT IMPLEMENTED"
+  },
+  "readiness": "not ready for unrestricted F15.4 testing"
+}

@@ -1,0 +1,18 @@
+import { render, screen, waitFor } from '@testing-library/react';
+import { configureStore } from '@reduxjs/toolkit';
+import { Provider } from 'react-redux';
+import { MemoryRouter, Route } from 'react-router-dom';
+import axios from 'axios';
+import ChosenProduct from './app/screen/productsPage/ChosenProduct';
+import productsPage from './app/screen/productsPage/slice';
+
+jest.mock('axios');
+test('failed product detail request presents user-facing feedback', async () => {
+  const http = axios as jest.Mocked<typeof axios>;
+  jest.spyOn(console, 'error').mockImplementation(() => {});
+  http.get.mockImplementation((url) => url.includes('/member/coffeeshop') ? Promise.resolve({ data: { memberNick: 'Synthetic shop' } }) : Promise.reject(new Error('Synthetic missing product')));
+  const store = configureStore({ reducer: { productsPage } });
+  render(<Provider store={store}><MemoryRouter initialEntries={['/products/missing']}><Route path="/products/:productId"><ChosenProduct onAdd={jest.fn()} /></Route></MemoryRouter></Provider>);
+  await waitFor(() => expect(http.get).toHaveBeenCalledTimes(2));
+  await waitFor(() => expect(screen.getByRole('alert')).toBeInTheDocument());
+});

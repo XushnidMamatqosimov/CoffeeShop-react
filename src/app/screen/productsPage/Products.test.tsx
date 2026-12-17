@@ -22,11 +22,11 @@ function setup(data = [fixture, drink], path = '/products') {
 }
 beforeEach(() => { http.get.mockReset(); });
 
-test('initial inquiry, Redux data, cards, and basket payload match the reference', async () => {
+test('initial inquiry loads every category, with Redux data, cards, and basket payload', async () => {
   const { store, onAdd } = setup();
   expect(screen.getByRole('heading', { name: 'CoffeeShop Menu' })).toBeInTheDocument();
   expect(await screen.findByRole('button', { name: 'Fixture coffee' })).toBeInTheDocument();
-  expect(http.get).toHaveBeenCalledWith('http://localhost:5001/product/all?order=createdAt&page=1&limit=8&productCollection=DISH');
+  expect(http.get).toHaveBeenCalledWith('http://localhost:5001/product/all?order=createdAt&page=1&limit=8');
   expect(retrieveProducts(store.getState())).toEqual([fixture, drink]);
   expect(retrieveProducts(store.getState())[0]).toMatchObject({ productLikes: 4, isLiked: true, productViews: 9 });
   expect(screen.getByRole('img', { name: 'Fixture coffee' })).toHaveStyle({ backgroundImage: 'url(http://localhost:5001/uploads/coffee.jpg)' });
@@ -48,7 +48,7 @@ test('category and sorting controls preserve filters and reset page', async () =
   await screen.findByRole('button', { name: 'Fixture coffee' });
   fireEvent.click(screen.getByRole('button', { name: 'Go to page 2' }));
   await waitFor(() => expect(http.get).toHaveBeenLastCalledWith(expect.stringContaining('page=2')));
-  for (const [name, collection] of [['Other', 'OTHER'], ['Dessert', 'DESERT'], ['Drink', 'DRINKS'], ['Salad', 'SALAD'], ['Dish', 'DISH']]) {
+  for (const [name, collection] of [['Coffee', 'COFFEE'], ['Tea', 'TEA'], ['Dessert', 'DESSERT'], ['Bakery', 'BAKERY'], ['Cold drinks', 'COLD_DRINKS'], ['Other', 'OTHER'], ['Dessert (legacy)', 'DESERT'], ['Drink', 'DRINKS'], ['Salad', 'SALAD'], ['Dish', 'DISH']]) {
     fireEvent.click(screen.getByRole('button', { name }));
     await waitFor(() => expect(http.get).toHaveBeenLastCalledWith(expect.stringContaining(`page=1&limit=8&productCollection=${collection}`)));
     expect(screen.getByRole('button', { name })).toHaveAttribute('aria-pressed', 'true');
@@ -97,4 +97,14 @@ test('nested detail route fetches the selected product', async () => {
   setup([], '/products/p1');
   expect(await screen.findByRole('heading', { name: 'Product Detail' })).toBeInTheDocument();
   expect(http.get).toHaveBeenCalledWith('http://localhost:5001/product/p1', { withCredentials: true });
+});
+
+
+test('a failed category request clears products from the previous category', async () => {
+  const { store } = setup();
+  await screen.findByRole('button', { name: 'Fixture coffee' });
+  http.get.mockRejectedValueOnce(new Error('No products in this category'));
+  fireEvent.click(screen.getByRole('button', { name: 'Tea' }));
+  await waitFor(() => expect(retrieveProducts(store.getState())).toEqual([]));
+  expect(screen.getByText('Products are not available!')).toBeInTheDocument();
 });

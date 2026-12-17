@@ -1,0 +1,5 @@
+# Routing and help
+
+`src/app/App.tsx:42-49` defines `/`, `/products`, `/orders`, `/member-page`, `/help`; nested product routing is in `productsPage/index.tsx`. Guest orders and member routes redirect home; the non-exact `/` route also acts as a fallback for unknown paths. Existing jsdom tests pass for home and other navbars, footer links, products, help, protected-route redirect and a matching-ID detail route. The separate test using `/products/example` with fixture `_id` coffee-1 fails: `ChosenProduct` intentionally refuses the mismatched record. Correct the fixture or route, not the guard, after review. Browser history, direct server refresh and live route fallback are not verified.
+
+Help component tests pass for default TERMS, FAQ expansion and CONTACT tab. The form explicitly states it is a demo and the send button is disabled (`helpPage/index.tsx:21-25`); contact delivery is NOT IMPLEMENTED. Footer contains CoffeeShop branding and navigation; populated social/contact details are not established by these tests.
