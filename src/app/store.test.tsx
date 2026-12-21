@@ -29,8 +29,8 @@ const product: Product = {
   productViews: 12,
   productLikes: 4,
   isLiked: true,
-  createdAt: timestamp,
-  updatedAt: timestamp,
+  createdAt: "2026-01-01T00:00:00.000Z",
+  updatedAt: "2026-01-01T00:00:00.000Z",
 };
 const member: Member = {
   _id: "test-member", memberNick: "Test", memberPhone: "000", memberType: MemberType.COFFEESHOP,
@@ -51,7 +51,7 @@ afterEach(() => jest.restoreAllMocks());
 
 const initialState = {
   homePage: { popularDishes: [], newDishes: [], topUsers: [] },
-  productsPage: { coffeeShop: null, chosenProduct: null, products: [] },
+  productsPage: { coffeeShop: null, chosenProduct: null, products: [], engagementRevision: 0, engagementDataVersion: 0, confirmedEngagement: {} },
   ordersPage: { pausedOrders: [], processOrders: [], finishedOrders: [] },
 };
 

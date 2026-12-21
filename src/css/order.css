@@ -50,3 +50,18 @@
 .order-page .demo-payment-fields input { width: 100%; min-width: 0; padding: 10px; border: 1px solid var(--coffee-border); border-radius: 4px; background: var(--coffee-cream); color: var(--coffee-espresso); }
 @media (max-width: 899px) { .order-page .order-container { grid-template-columns: minmax(0, 1fr); } .order-page .order-right { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; } }
 @media (max-width: 600px) { .order-page .order-right { display: flex; } .order-page .orders-name-price { grid-template-columns: 56px minmax(0, 1fr); gap: 12px; } .order-page .order-dish-img { width: 56px; height: 56px; } .order-page .price-box { grid-column: 2; flex-wrap: wrap; } .order-page .table_list .MuiTab-root { font-size: 10px; } .order-page .box-total { gap: 15px; } }
+
+/* Account order surfaces */
+.order-page { padding: 48px 0 72px; }
+.order-page h1 { margin-bottom: 22px; font-size: clamp(34px, 4vw, 46px); }
+.order-page .order-nav-frame { border: 0; }
+.order-page .table_list .MuiTabs-flexContainer { gap: 8px; }
+.order-page .table_list .MuiTab-root { min-height: 42px; border-radius: 999px; background: #e8ddd0; font-size: 12px; transition: background-color .2s, color .2s; }
+.order-page .table_list .MuiTab-root.Mui-selected { background: #38271f; color: #fffdfa; }
+.order-page .table_list .MuiTabs-indicator { display: none; }
+.order-page .order-main-box, .order-page .order-info-box, .order-page .order-payment-box, .order-page .orders-empty { border-color: #e4dad0; border-radius: 16px; box-shadow: 0 4px 16px rgba(56,39,31,.04); }
+.order-page .orders-name-price { padding: 14px 0; }
+.order-page .order-dish-img { border-radius: 10px; object-fit: contain; background: #f7f3ed; }
+.order-page .title-dish { font-size: 17px; }
+.order-page .order-actions .MuiButton-root { min-height: 38px; border-radius: 9px; }
+@media (max-width: 600px) { .order-page { padding: 34px 0 55px; } .order-page .table_list .MuiTab-root { font-size: 10px; } }

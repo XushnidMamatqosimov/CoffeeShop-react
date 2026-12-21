@@ -38,3 +38,17 @@
 .user-page .user-desc { width: 100%; margin: 4px 0 0; padding-top: 18px; border-top: 1px solid var(--coffee-oat); color: var(--coffee-text-secondary); line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; }
 @media (max-width: 767px) { .user-page .my-page-frame { grid-template-columns: minmax(0, 1fr); } .user-page .input-frame { flex-direction: column; } }
 @media (max-width: 400px) { .user-page .member-media-frame { align-items: flex-start; gap: 15px; } .user-page .mb-image { width: 80px; height: 80px; } .user-page .save-box .MuiButton-root { width: 100%; } }
+
+/* Profile and settings */
+.user-page { padding: 48px 0 72px; }
+.user-page .menu-name { font-size: clamp(34px, 4vw, 46px); }
+.user-page .menu-content, .user-page .order-info-box { border-color: #e4dad0; border-radius: 16px; box-shadow: 0 4px 16px rgba(56,39,31,.04); }
+.user-page .settings { padding: clamp(20px, 3vw, 30px); }
+.user-page .member-media-frame { padding-bottom: 22px; }
+.user-page .input-frame { margin-top: 18px; }
+.user-page .spec-input, .user-page .spec-textarea { border-radius: 9px; background: #f7f3ed; }
+.user-page .spec-input { min-height: 44px; padding: 10px 12px; }
+.user-page .spec-textarea { min-height: 100px; }
+.user-page .save-box .MuiButton-root { min-height: 44px; border-radius: 9px; }
+.user-page .order-info-box { padding: 28px 20px; }
+@media (max-width: 767px) { .user-page { padding: 34px 0 55px; } }

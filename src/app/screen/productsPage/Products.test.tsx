@@ -1,4 +1,5 @@
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { StrictMode } from 'react';
 import userEvent from '@testing-library/user-event';
 import { configureStore } from '@reduxjs/toolkit';
 import { Provider } from 'react-redux';
@@ -7,9 +8,14 @@ import axios from 'axios';
 import { GlobalContext } from '../../hooks/useGlobal';
 import ProductsPage from './index';
 import productsPageReducer from './slice';
-import homePageReducer from '../homePage/slice';
+import homePageReducer, { setNewDishes, setPopularDishes } from '../homePage/slice';
+import { Product } from '../../../lib/types/product';
 import ordersPageReducer from '../ordersPage/slice';
 import { retrieveProducts } from './selector';
+import { updateProductEngagement } from './slice';
+import { getAuthSessionVersion } from '../../service/MemberService';
+import ContextProvider from '../../context/ContextProvider';
+import { Member } from '../../../lib/types/member';
 
 jest.mock('axios');
 const http = axios as jest.Mocked<typeof axios>;
@@ -21,6 +27,7 @@ const coffee = {
   productCount: 4,
   productViews: 9,
   productLikes: 4,
+  isLiked: false,
   productImages: ['uploads/coffee.jpg'],
 };
 const drink = { ...coffee, _id: 'p2', productName: 'Fixture drink', productCollection: 'DRINK', productImages: [] };
@@ -32,6 +39,7 @@ const credentials = { withCredentials: true };
 
 function setup(
   products: Array<typeof coffee & { productVariants?: typeof smallHot[]; productInventoryMode?: string }> = [coffee, drink],
+  signedIn = false,
 ) {
   http.get.mockImplementation(url => Promise.resolve({
     data: url.includes('/product/all') ? { products } : { result: products[0] },
@@ -42,7 +50,7 @@ function setup(
   const onAdd = jest.fn();
   render(
     <Provider store={store}>
-      <GlobalContext.Provider value={context}>
+      <GlobalContext.Provider value={signedIn ? { ...context, authMember: { _id: 'member-a' } as Member } : context}>
         <MemoryRouter initialEntries={['/products']}>
           <Route path="/products"><ProductsPage onAdd={onAdd} /></Route>
         </MemoryRouter>
@@ -111,6 +119,17 @@ test('searches on click and Enter, clears the search, and preserves the category
   await waitFor(() => expect(http.get).toHaveBeenLastCalledWith(filtered, credentials));
 });
 
+test('search sends special characters as literal text to the backend', async () => {
+  setup();
+  await screen.findByRole('link', { name: coffee.productName });
+  fireEvent.change(screen.getByRole('searchbox', { name: 'Search our menu' }), { target: { value: 'coffee [large] (hot)+' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Search' }));
+  await waitFor(() => expect(http.get).toHaveBeenLastCalledWith(
+    `${listURL}?order=createdAt&page=1&limit=8&search=${encodeURIComponent('coffee [large] (hot)+')}`,
+    credentials,
+   ));
+});
+
 test('paginates a full menu, resets pagination on filtering, and avoids an empty next page', async () => {
   setup();
   const fullPage = Array.from({ length: 8 }, (_, index) => ({ ...coffee, _id: `coffee-${index}` }));
@@ -151,6 +170,7 @@ test('sends configurable items to the existing detail page and adds a sole varia
   expect(screen.getByRole('heading', { name: 'Select Size' })).toBeInTheDocument();
   expect(screen.getByRole('heading', { name: 'Select Type' })).toBeInTheDocument();
   expect(http.get).toHaveBeenLastCalledWith('http://localhost:5001/product/p1', credentials);
+  const requestsBeforeOptions = http.get.mock.calls.filter(([url]) => url === 'http://localhost:5001/product/p1').length;
   fireEvent.click(screen.getByRole('button', { name: 'Large' }));
   expect(screen.getByText('$14.00')).toBeInTheDocument();
   expect(screen.getByText('Selected: Large · Ice')).toBeInTheDocument();
@@ -158,6 +178,98 @@ test('sends configurable items to the existing detail page and adds a sole varia
   expect(onAdd).toHaveBeenLastCalledWith(expect.objectContaining({
     _id: 'p1', variantId: 'v2', price: 14, size: 'LARGE', type: 'ICE',
   }));
+  expect(http.get.mock.calls.filter(([url]) => url === 'http://localhost:5001/product/p1')).toHaveLength(requestsBeforeOptions);
+});
+
+test('guest Like opens sign in without losing the selected product option', async () => {
+  const openSignIn = jest.fn();
+  http.post.mockClear();
+  window.addEventListener('coffeeshop:signin', openSignIn);
+  setup([{ ...coffee, productInventoryMode: 'SHARED', productVariants: [smallHot, largeIce] }]);
+  fireEvent.click(await screen.findByRole('link', { name: 'Choose options for Fixture coffee' }));
+  fireEvent.click(await screen.findByRole('button', { name: 'Large' }));
+  expect(screen.getByText('Selected: Large · Ice')).toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: '4 likes' }));
+  expect(openSignIn).toHaveBeenCalledTimes(1);
+  expect(http.post).not.toHaveBeenCalled();
+  expect(screen.getByText('Selected: Large · Ice')).toBeInTheDocument();
+  expect(screen.getByRole('heading', { name: 'Product Details' })).toBeInTheDocument();
+  window.removeEventListener('coffeeshop:signin', openSignIn);
+});
+
+test('StrictMode shares the in-flight product detail request', async () => {
+  let finish!: (value: unknown) => void;
+  http.get.mockReturnValueOnce(new Promise(resolve => { finish = resolve; }));
+  const store = configureStore({ reducer: { homePage: homePageReducer, productsPage: productsPageReducer, ordersPage: ordersPageReducer } });
+  render(<StrictMode><Provider store={store}><GlobalContext.Provider value={context}><MemoryRouter initialEntries={['/products/p1']}><Route path="/products"><ProductsPage onAdd={jest.fn()} /></Route></MemoryRouter></GlobalContext.Provider></Provider></StrictMode>);
+  expect(http.get).toHaveBeenCalledTimes(1);
+  await act(async () => { finish({ data: { result: coffee } }); });
+  expect(await screen.findByRole('heading', { name: 'Product Details' })).toBeInTheDocument();
+});
+
+test('an uppercase hexadecimal URL opens the canonical product', async () => {
+  const id = 'ABCDEFABCDEFABCDEFABCDEF';
+  http.get.mockResolvedValueOnce({ data: { result: { ...coffee, _id: id.toLowerCase() } } });
+  const store = configureStore({ reducer: { homePage: homePageReducer, productsPage: productsPageReducer, ordersPage: ordersPageReducer } });
+  render(<Provider store={store}><GlobalContext.Provider value={context}><MemoryRouter initialEntries={[`/products/${id}`]}><Route path="/products"><ProductsPage onAdd={jest.fn()} /></Route></MemoryRouter></GlobalContext.Provider></Provider>);
+  expect(await screen.findByRole('heading', { name: 'Product Details' })).toBeInTheDocument();
+  expect(http.get).toHaveBeenCalledWith(`http://localhost:5001/product/${id.toLowerCase()}`, credentials);
+});
+
+test('refresh waits for the authenticated session before loading personalized detail', async () => {
+  let finishSession!: (value: unknown) => void;
+  http.get.mockImplementation(url => url.includes('/member/detail')
+    ? new Promise(resolve => { finishSession = resolve; })
+    : Promise.resolve({ data: { result: { ...coffee, isLiked: true } } }));
+  const store = configureStore({ reducer: { homePage: homePageReducer, productsPage: productsPageReducer, ordersPage: ordersPageReducer } });
+  render(<Provider store={store}><ContextProvider><MemoryRouter initialEntries={['/products/p1']}><Route path="/products"><ProductsPage onAdd={jest.fn()} /></Route></MemoryRouter></ContextProvider></Provider>);
+  expect(http.get).toHaveBeenCalledTimes(1);
+  expect(http.get).toHaveBeenCalledWith('http://localhost:5001/member/detail', credentials);
+  await act(async () => { finishSession({ data: { _id: 'member-a', memberNick: 'Customer' } }); });
+  const like = await screen.findByRole('button', { name: '4 likes' });
+  expect(like).toHaveAttribute('aria-pressed', 'true');
+  expect(http.get).toHaveBeenCalledTimes(2);
+});
+
+test('a detail endpoint error remains visible and can be retried without querying the menu', async () => {
+  setup();
+  await screen.findByRole('link', { name: coffee.productName });
+  http.isAxiosError.mockReturnValue(true);
+  http.get.mockImplementation(url => url.includes('/product/all')
+    ? Promise.resolve({ data: { products: [drink, coffee] } })
+    : Promise.reject({ response: { status: 500 } }));
+  fireEvent.click(screen.getByRole('link', { name: coffee.productName }));
+  expect(await screen.findByRole('alert')).toHaveTextContent('Unable to load this product.');
+  expect(http.get).not.toHaveBeenCalledWith(`${listURL}?order=createdAt&page=1&limit=100`, credentials);
+  http.get.mockResolvedValueOnce({ data: { result: coffee } });
+  fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
+  expect(await screen.findByRole('heading', { name: 'Product Details' })).toBeInTheDocument();
+  http.isAxiosError.mockReset();
+});
+
+test('a detail response synchronizes backend view counts across existing product lists', async () => {
+  const { store } = setup();
+  await screen.findByRole('link', { name: coffee.productName });
+  store.dispatch(setPopularDishes([coffee as unknown as Product]));
+  store.dispatch(setNewDishes([coffee as unknown as Product]));
+  http.get.mockImplementation(url => Promise.resolve({ data: url.includes('/product/all') ? { products: [coffee] } : { result: { ...coffee, productViews: 10 } } }));
+  fireEvent.click(screen.getByRole('link', { name: coffee.productName }));
+  expect(await screen.findByLabelText('10 views')).toBeInTheDocument();
+  expect(store.getState().productsPage.products[0].productViews).toBe(10);
+  expect(store.getState().homePage.popularDishes[0].productViews).toBe(10);
+  expect(store.getState().homePage.newDishes[0].productViews).toBe(10);
+});
+
+test('a late menu response cannot overwrite a newer confirmed like', async () => {
+  const { store } = setup(undefined, true);
+  await screen.findByRole('link', { name: coffee.productName });
+  let finish!: (value: unknown) => void;
+  http.get.mockImplementationOnce(() => new Promise(resolve => { finish = resolve; }));
+  fireEvent.click(screen.getByRole('button', { name: 'Tea' }));
+  act(() => { store.dispatch(updateProductEngagement({ productId: coffee._id, productLikes: 5, isLiked: true, sessionVersion: getAuthSessionVersion() })); });
+  await act(async () => { finish({ data: { products: [coffee] } }); });
+  expect(store.getState().productsPage.products[0]).toMatchObject({ productLikes: 5, isLiked: true });
+  expect(screen.getByText('5 likes')).toBeInTheDocument();
 });
 
 test('shows a request failure and can retry the current filters', async () => {
@@ -196,4 +308,25 @@ test('supports keyboard sorting and Escape restores focus without changing the s
   await waitFor(() => expect(screen.queryByRole('listbox')).not.toBeInTheDocument());
   expect(sort).toHaveFocus();
   expect(sort).toHaveTextContent('Price');
+});
+
+test('changing language preserves the selected variant and does not fetch the product again', async () => {
+  const i18n = (await import('../../../lib/i18n')).default;
+  try {
+    setup([{ ...coffee, productInventoryMode: 'SHARED', productVariants: [smallHot, largeIce] }], true);
+    fireEvent.click(await screen.findByRole('link', { name: 'Choose options for Fixture coffee' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Large' }));
+    expect(screen.getByText('Selected: Large · Ice')).toBeInTheDocument();
+    const requests = http.get.mock.calls.length;
+    await act(async () => { await i18n.changeLanguage('ko'); });
+    expect(screen.getByRole('button', { name: '라지' })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByText(/라지.*아이스/)).toBeInTheDocument();
+    expect(screen.getByText('Fixture coffee')).toBeInTheDocument();
+    expect(http.get).toHaveBeenCalledTimes(requests);
+    await act(async () => { await i18n.changeLanguage('uz'); });
+    expect(screen.getByRole('button', { name: 'Katta' })).toHaveAttribute('aria-pressed', 'true');
+    expect(http.get).toHaveBeenCalledTimes(requests);
+  } finally {
+    await act(async () => { await i18n.changeLanguage('en'); });
+  }
 });

@@ -28,9 +28,9 @@ export interface Product {
   availableSizes?: ProductSize[];
   availableTypes?: ProductType[];
   productViews: number;
-  productLikes?: number;
-  isLiked?: boolean;
-  createdAt: Date;
-  updatedAt: Date;
+  productLikes: number;
+  isLiked: boolean;
+  createdAt: string;
+  updatedAt: string;
 }
 export interface ProductInquiry { order: string; limit: number; page: number; productCollection?: ProductCollection; search?: string }

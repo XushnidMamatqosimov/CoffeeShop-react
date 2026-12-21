@@ -1,92 +1,83 @@
-import React from 'react';
-import { render, screen, waitFor, within } from '@testing-library/react';
+import { act, render, screen, waitFor } from '@testing-library/react';
+import { StrictMode } from 'react';
 import { configureStore } from '@reduxjs/toolkit';
 import { Provider } from 'react-redux';
+import { MemoryRouter } from 'react-router-dom';
 import axios from 'axios';
+import { GlobalContext } from '../../hooks/useGlobal';
 import HomePage from './index';
-import HomePageReducer, { setNewDishes } from './slice';
-import { Product } from '../../../lib/types/product';
-import { ProductCollection, ProductSize, ProductStatus } from '../../../lib/enums/productEnum';
-import ProductsPageReducer from '../productsPage/slice';
-import OrdersPageReducer from '../ordersPage/slice';
-import PopularDishes from './PopularDishes';
-import NewDishes from './NewDishes';
+import homeReducer from './slice';
+import productsReducer from '../productsPage/slice';
+import ordersReducer from '../ordersPage/slice';
+import { BEST_SELLER_IDS } from './bestSellers';
+import { Member } from '../../../lib/types/member';
 
 jest.mock('axios');
+jest.mock('./Advertisement', () => () => null);
+jest.mock('./ActiveUsers', () => () => null);
+jest.mock('./Events', () => () => null);
+jest.mock('./Brands', () => () => null);
 const http = axios as jest.Mocked<typeof axios>;
-const popular = { _id: 'p1', productName: 'Popular fixture', productCollection: 'COFFEE', productSize: 'LARGE', productPrice: 21, productViews: 12, productLikes: 5, isLiked: true, productImages: ['uploads/popular.jpg'], productDesc: 'Popular description' };
-const fresh = { _id: 'p2', productName: 'Fresh fixture', productCollection: 'COFFEE', productSize: 'NORMAL', productPrice: 17, productViews: 3, productImages: [] };
-const member = { _id: 'm1', memberNick: 'Test member' };
+const context = { authMember: null, setAuthMember: jest.fn(), orderBuilder: new Date(0), setOrderBuilder: jest.fn() };
+const item = (id: string, views = 2) => ({ _id: id, productName: `Coffee ${id}`, productCollection: 'COFFEE', productPrice: 4, productCount: 4, productViews: views, productLikes: 1, isLiked: false, productImages: [] });
+const storeForTest = () => configureStore({ reducer: { homePage: homeReducer, productsPage: productsReducer, ordersPage: ordersReducer } });
 
-function createTestStore() {
-  return configureStore({ reducer: { homePage: HomePageReducer, productsPage: ProductsPageReducer, ordersPage: OrdersPageReducer } });
-}
+beforeEach(() => { http.get.mockReset(); });
 
-beforeEach(() => {
-  Object.defineProperty(window, 'matchMedia', { writable: true, value: jest.fn().mockImplementation((query: string) => ({ matches: false, media: query, onchange: null, addListener: jest.fn(), removeListener: jest.fn(), addEventListener: jest.fn(), removeEventListener: jest.fn(), dispatchEvent: jest.fn() })) });
-  http.get.mockImplementation((url) => {
-    if (url.includes('/member/top-users')) return Promise.resolve({ data: [member] });
-    if (url.includes('order=productViews')) return Promise.resolve({ data: { products: [popular] } });
-    return Promise.resolve({ data: { products: [fresh] } });
+test('fixed best sellers and new menu use credentialed lists without requesting product details', async () => {
+  const featured = BEST_SELLER_IDS.map(id => item(id));
+  http.get.mockImplementation(url => Promise.resolve({ data: url.includes('/member/top-users') ? [] : { products: url.includes('limit=100') ? featured : [featured[0]] } }));
+  const store = storeForTest();
+  render(<Provider store={store}><GlobalContext.Provider value={context}><MemoryRouter><HomePage /></MemoryRouter></GlobalContext.Provider></Provider>);
+  await waitFor(() => expect(store.getState().homePage.popularDishes).toHaveLength(4));
+  expect(store.getState().homePage.popularDishes.map(product => product._id)).toEqual([...BEST_SELLER_IDS]);
+  expect(http.get).toHaveBeenCalledWith('http://localhost:5001/product/all?order=createdAt&page=1&limit=100', { withCredentials: true });
+  expect(http.get).toHaveBeenCalledWith('http://localhost:5001/product/all?order=createdAt&page=1&limit=4', { withCredentials: true });
+  expect(http.get.mock.calls.some(([url]) => /\/product\/(?!all)/.test(url))).toBe(false);
+});
+
+test('StrictMode shares the in-flight home product-list requests', async () => {
+  const featured = BEST_SELLER_IDS.map(id => item(id));
+  http.get.mockImplementation(url => Promise.resolve({ data: url.includes('/member/top-users') ? [] : { products: featured } }));
+  const store = storeForTest();
+  render(<StrictMode><Provider store={store}><GlobalContext.Provider value={context}><MemoryRouter><HomePage /></MemoryRouter></GlobalContext.Provider></Provider></StrictMode>);
+  await waitFor(() => expect(store.getState().homePage.popularDishes).toHaveLength(4));
+  expect(http.get.mock.calls.filter(([url]) => url.includes('/product/all') && url.includes('limit=100'))).toHaveLength(1);
+  expect(http.get.mock.calls.filter(([url]) => url.includes('/product/all') && url.includes('limit=4'))).toHaveLength(1);
+});
+
+test('a late featured response cannot overwrite newer views from the new menu', async () => {
+  let finish!: (value: unknown) => void;
+  http.get.mockImplementation(url => {
+    if (url.includes('/member/top-users')) return Promise.resolve({ data: [] });
+    if (url.includes('limit=100')) return new Promise(resolve => { finish = resolve; });
+    return Promise.resolve({ data: { products: [item(BEST_SELLER_IDS[0], 9)] } });
   });
+  const store = storeForTest();
+  render(<Provider store={store}><GlobalContext.Provider value={context}><MemoryRouter><HomePage /></MemoryRouter></GlobalContext.Provider></Provider>);
+  await waitFor(() => expect(store.getState().homePage.newDishes[0]?.productViews).toBe(9));
+  await act(async () => { finish({ data: { products: [item(BEST_SELLER_IDS[0], 2)] } }); });
+  expect(store.getState().homePage.popularDishes[0].productViews).toBe(9);
+  expect(screen.getByText('Some featured products are currently unavailable.')).toBeInTheDocument();
 });
 
-test('home requests the original inquiries, dispatches responses and displays actual product data', async () => {
-  const store = createTestStore();
-  render(<Provider store={store}><HomePage /></Provider>);
-  expect(screen.getByLabelText('CoffeeShop highlights')).toBeInTheDocument();
-  expect(screen.getByText('Carefully brewed')).toBeInTheDocument();
-  expect(await screen.findByText('Popular fixture')).toBeInTheDocument();
-  expect(await screen.findByText('Fresh fixture')).toBeInTheDocument();
-  await waitFor(() => expect(store.getState().homePage.topUsers).toEqual([member]));
-  expect(http.get).toHaveBeenCalledWith('http://localhost:5001/product/all?order=productViews&page=1&limit=4&productCollection=COFFEE');
-  expect(http.get).toHaveBeenCalledWith('http://localhost:5001/product/all?order=createdAt&page=1&limit=4&productCollection=COFFEE');
-  expect(http.get).toHaveBeenCalledWith('http://localhost:5001/member/top-users');
-  expect(http.get).toHaveBeenCalledTimes(3);
-  expect(screen.getByText('Test member')).toBeInTheDocument();
-  const sections = Array.from(document.querySelectorAll('main > section'));
-  expect(sections.findIndex((section) => section.classList.contains('ads-coffeeshop-frame'))).toBeLessThan(sections.findIndex((section) => section.classList.contains('active-users-frame')));
-  expect(sections.findIndex((section) => section.classList.contains('active-users-frame'))).toBeLessThan(sections.findIndex((section) => section.classList.contains('events-frame')));
-  expect(store.getState().homePage.popularDishes).toEqual([popular]);
-  expect(store.getState().homePage.newDishes).toEqual([fresh]);
-  expect(store.getState().homePage.popularDishes[0]).toMatchObject({ productViews: 12, productLikes: 5, isLiked: true });
-  expect(screen.getByAltText('Popular fixture')).toHaveAttribute('src', 'http://localhost:5001/uploads/popular.jpg');
-  expect(screen.getByText('Popular description')).toBeInTheDocument();
-  expect(screen.getByLabelText('12 views')).toBeInTheDocument();
-  expect(screen.getByLabelText('3 views')).toBeInTheDocument();
-  expect(screen.getByText('$17')).toBeInTheDocument();
-  expect(screen.getByText('NORMAL size')).toBeInTheDocument();
-  expect(screen.getByLabelText('Mahsulot rasmi mavjud emas')).toBeInTheDocument();
-  expect(document.querySelector('img[src*="undefined"]')).not.toBeInTheDocument();
-});
-
-test('empty arrays display both original no-data messages', () => {
-  const store = createTestStore();
-  render(<Provider store={store}><PopularDishes /><NewDishes /></Provider>);
-  expect(screen.getByText('Popular products are not available')).toBeInTheDocument();
-  expect(screen.getByText('New Products not available')).toBeInTheDocument();
-});
-
-test('StrictMode repeats the original mount requests in development', async () => {
-  const store = createTestStore();
-  render(<React.StrictMode><Provider store={store}><HomePage /></Provider></React.StrictMode>);
-  await waitFor(() => expect(http.get).toHaveBeenCalledTimes(6));
-  expect(http.get.mock.calls.filter(([url]) => url.includes('order=productViews'))).toHaveLength(2);
-  expect(http.get.mock.calls.filter(([url]) => url.includes('order=createdAt'))).toHaveLength(2);
-  expect(http.get.mock.calls.filter(([url]) => url.includes('/member/top-users'))).toHaveLength(2);
-  expect(await screen.findByText('Popular fixture')).toBeInTheDocument();
-});
-
-
-test('approved size rule shows drink volume and non-drink size without undefined volume', () => {
-  const store = createTestStore();
-  // JSON API timestamps are strings although the inherited interface declares Date.
-  const date = '2026-01-01T00:00:00.000Z' as unknown as Date;
-  const product: Product = { _id: 'drink', productName: 'Drink fixture', productCollection: ProductCollection.DRINK, productStatus: ProductStatus.PROSSESS, productSize: ProductSize.REGULAR, productVolume: 0.5, productPrice: 4, productCount: 1, productViews: 1, productImages: [], createdAt: date, updatedAt: date };
-  store.dispatch(setNewDishes([product, { ...product, _id: 'dish', productName: 'Dish fixture', productCollection: ProductCollection.CAKE, productSize: ProductSize.LARGE }, { ...product, _id: 'no-volume', productName: 'No volume fixture', productVolume: undefined }]));
-  const { container } = render(<Provider store={store}><NewDishes /></Provider>);
-  const cards = Array.from(container.querySelectorAll('.card'));
-  expect(within(cards[0] as HTMLElement).getByText('0.5L')).toBeInTheDocument();
-  expect(within(cards[1] as HTMLElement).getByText('LARGE size')).toBeInTheDocument();
-  expect(container).not.toHaveTextContent('undefinedL');
+test('an old account response cannot replace the next account personalized state', async () => {
+  let finishA!: (value: unknown) => void;
+  let currentAccount = 'a';
+  http.get.mockImplementation(url => {
+    if (url.includes('/member/top-users')) return Promise.resolve({ data: [] });
+    if (currentAccount === 'a' && url.includes('limit=100')) return new Promise(resolve => { finishA = resolve; });
+    const products = BEST_SELLER_IDS.map(id => ({ ...item(id), isLiked: currentAccount === 'a' }));
+    return Promise.resolve({ data: { products } });
+  });
+  const store = storeForTest();
+  const a = { ...context, authMember: { _id: 'a' } as Member };
+  const b = { ...context, authMember: { _id: 'b' } as Member };
+  const view = render(<Provider store={store}><GlobalContext.Provider value={a}><MemoryRouter><HomePage /></MemoryRouter></GlobalContext.Provider></Provider>);
+  await waitFor(() => expect(store.getState().homePage.newDishes[0]?.isLiked).toBe(true));
+  currentAccount = 'b';
+  view.rerender(<Provider store={store}><GlobalContext.Provider value={b}><MemoryRouter><HomePage /></MemoryRouter></GlobalContext.Provider></Provider>);
+  await waitFor(() => expect(store.getState().homePage.popularDishes).toHaveLength(4));
+  await act(async () => { finishA({ data: { products: BEST_SELLER_IDS.map(id => ({ ...item(id), isLiked: true })) } }); });
+  expect(store.getState().homePage.popularDishes.every(product => !product.isLiked)).toBe(true);
 });

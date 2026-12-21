@@ -1,13 +1,12 @@
 import { LikeGroup } from "../enums/likeEnum";
 
-// These contracts are provisional until the backend likes feature is implemented.
 export interface Like {
   _id: string;
   memberId: string;
   likeRefId: string;
   likeGroup: LikeGroup;
-  createdAt: Date;
-  updatedAt: Date;
+  createdAt: string;
+  updatedAt: string;
 }
 
 export interface LikeInput {

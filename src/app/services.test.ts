@@ -84,7 +84,7 @@ test("product requests preserve queries, credentials and engagement fields", asy
   const service = new ProductService();
   http.get.mockResolvedValueOnce({ data: { products: [product] } }).mockResolvedValueOnce({ data: { result: product } });
   await expect(service.getProducts({ order: "createdAt", page: 2, limit: 4, productCollection: ProductCollection.DRINK, search: "tea & #1" })).resolves.toEqual([product]);
-  expect(http.get).toHaveBeenNthCalledWith(1, `${base}/product/all?order=createdAt&page=2&limit=4&productCollection=DRINKS&search=tea%20%26%20%231`);
+  expect(http.get).toHaveBeenNthCalledWith(1, `${base}/product/all?order=createdAt&page=2&limit=4&productCollection=DRINK&search=tea%20%26%20%231`, { withCredentials: true });
   await expect(service.getProduct("product-1")).resolves.toEqual(product);
   expect(http.get).toHaveBeenNthCalledWith(2, `${base}/product/product-1`, { withCredentials: true });
 });
@@ -92,7 +92,7 @@ test("product requests preserve queries, credentials and engagement fields", asy
 test("product list omits absent optional query parameters", async () => {
   http.get.mockResolvedValueOnce({ data: { products: [] } });
   await expect(new ProductService().getProducts({ order: "createdAt", page: 1, limit: 4 })).resolves.toEqual([]);
-  expect(http.get).toHaveBeenCalledWith(`${base}/product/all?order=createdAt&page=1&limit=4`);
+  expect(http.get).toHaveBeenCalledWith(`${base}/product/all?order=createdAt&page=1&limit=4`, { withCredentials: true });
 });
 
 test("order methods transform basket items and extract each response wrapper", async () => {

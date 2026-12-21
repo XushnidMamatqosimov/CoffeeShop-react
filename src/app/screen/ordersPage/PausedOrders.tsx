@@ -1,9 +1,11 @@
+import { useTranslation } from 'react-i18next';
 import { Box, Stack } from '@mui/material';
 import TabPanel from '@mui/lab/TabPanel';
 import CoffeeOutlinedIcon from '@mui/icons-material/CoffeeOutlined';
 import { useSelector } from 'react-redux';
 import { createSelector } from 'reselect';
 import { optionLabel } from '../../../lib/productOptions';
+import { formatMoney } from '../../../lib/i18n';
 import { serverApi } from '../../../lib/config';
 import { Order, OrderItem } from '../../../lib/types/order';
 import { Product } from '../../../lib/types/product';
@@ -22,6 +24,7 @@ const pausedOrdersRetriever = createSelector(retrievePausedOrders, (pausedOrders
 interface PausedOrdersProps { setValue: (input: string) => void }
 
 export default function PausedOrders({ setValue }: PausedOrdersProps) {
+  const { t } = useTranslation();
   const { authMember, setOrderBuilder } = useGlobals();
   const [pendingOrders, setPendingOrders] = useState<string[]>([]);
   const currentMember = useRef(authMember?._id);
@@ -51,14 +54,14 @@ export default function PausedOrders({ setValue }: PausedOrdersProps) {
     try {
       if (!authMember) throw new Error('Please Login First');
       const input: OrderUpdateInput = { orderId: e.currentTarget.value, orderStatus: OrderStatus.DELETE };
-      if (window.confirm('Do you want to delete the order?')) await runOrderAction(input);
+      if (window.confirm(t('orders.confirm_delete'))) await runOrderAction(input);
     } catch (err) { if (currentMember.current === authMember?._id) sweetErrorHandling(err).then(); }
   };
   const processOrderHandler = async (e: MouseEvent<HTMLButtonElement>) => {
     try {
       if (!authMember) throw new Error('Please Login First');
       const input: OrderUpdateInput = { orderId: e.currentTarget.value, orderStatus: OrderStatus.PROCESS };
-      if (window.confirm('Do you want to proceed with demo payment?')) await runOrderAction(input, '2');
+      if (window.confirm(t('orders.confirm_payment'))) await runOrderAction(input, '2');
     } catch (err) { if (currentMember.current === authMember?._id) sweetErrorHandling(err).then(); }
   };
   return <TabPanel value="1" className="orders-tab-panel"><Stack className="order-list">
@@ -68,14 +71,14 @@ export default function PausedOrders({ setValue }: PausedOrdersProps) {
             const image = product?.productImages?.[0];
             const imagePath = image ? `${serverApi}/${image.replace(/^\/+/, '')}` : undefined;
             return <Box key={item._id} className="orders-name-price">
-              {imagePath ? <img src={imagePath} alt={product?.productName || 'Product image'} className="order-dish-img" /> : <span className="order-dish-img order-image-empty" role="img" aria-label="Product image unavailable"><CoffeeOutlinedIcon aria-hidden="true" /></span>}
-              <p className="title-dish">{item.productName || product?.productName || 'Product unavailable'}{(item.variantSize || item.variantType) && <span> — {[optionLabel(item.variantSize), optionLabel(item.variantType)].filter(Boolean).join(' · ')}</span>}</p>
-              <Box className="price-box"><span>${item.itemPrice}</span><span aria-hidden="true">×</span><span>{item.itemQuantity}</span><span aria-hidden="true">=</span><strong>${item.itemQuantity * item.itemPrice}</strong></Box>
+              {imagePath ? <img src={imagePath} alt={product?.productName || t('orders.product_image')} className="order-dish-img" /> : <span className="order-dish-img order-image-empty" role="img" aria-label={t('orders.product_image_unavailable')}><CoffeeOutlinedIcon aria-hidden="true" /></span>}
+              <p className="title-dish">{item.productName || product?.productName || t('orders.product_unavailable')}{(item.variantSize || item.variantType) && <span> — {[optionLabel(item.variantSize), optionLabel(item.variantType)].filter(Boolean).join(' · ')}</span>}</p>
+              <Box className="price-box"><span>{formatMoney(item.itemPrice)}</span><span aria-hidden="true">×</span><span>{item.itemQuantity}</span><span aria-hidden="true">=</span><strong>{formatMoney(item.itemQuantity * item.itemPrice)}</strong></Box>
             </Box>;
           })}</Box>
-          <Box className="total-price-box"><Box className="box-total"><div><span>Product price</span><strong>${order.orderTotal - order.orderDelivery}</strong></div><div><span>Delivery cost</span><strong>${order.orderDelivery}</strong></div><div><span>Total</span><strong>${order.orderTotal}</strong></div></Box>
-          <div className="order-actions"><Button value={order._id} variant="contained" color="secondary" className="cancel-button" disabled={pendingOrders.includes(order._id)} onClick={deleteOrderHandler}>Cancel</Button><Button value={order._id} variant="contained" className="pay-button" disabled={pendingOrders.includes(order._id)} onClick={processOrderHandler}>Demo Payment</Button></div>
+          <Box className="total-price-box"><Box className="box-total"><div><span>{t('orders.product_price')}</span><strong>{formatMoney(order.orderTotal - order.orderDelivery)}</strong></div><div><span>{t('orders.delivery_cost')}</span><strong>{formatMoney(order.orderDelivery)}</strong></div><div><span>{t('orders.total')}</span><strong>{formatMoney(order.orderTotal)}</strong></div></Box>
+          <div className="order-actions"><Button value={order._id} variant="contained" color="secondary" className="cancel-button" disabled={pendingOrders.includes(order._id)} onClick={deleteOrderHandler}>{t('orders.cancel')}</Button><Button value={order._id} variant="contained" className="pay-button" disabled={pendingOrders.includes(order._id)} onClick={processOrderHandler}>{t('orders.demo_payment')}</Button></div>
           </Box>
-        </Box>) : <Box className="orders-empty">No pending orders</Box>}
+        </Box>) : <Box className="orders-empty">{t('orders.no_pending_orders')}</Box>}
   </Stack></TabPanel>;
 }

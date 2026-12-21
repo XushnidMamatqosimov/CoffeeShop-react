@@ -356,3 +356,8 @@
   .products-page .chosen-product .product-container { padding: 16px; gap: 24px; }
   .products-page .chosen-product .swiper-area, .products-page .chosen-product .product-image-empty { height: clamp(290px, 85vw, 430px); }
 }
+.menu-page .menu-grid { gap: 16px; }
+.menu-page .menu-card-media { aspect-ratio: 5 / 3; }
+.menu-page .menu-card-body { padding: 12px; }
+.menu-page .menu-card-footer { min-height: 46px; padding-top: 6px; }
+.products-page .detail-load-error { min-height: 240px; padding: 60px 24px; text-align: center; color: var(--coffee-text-secondary); }

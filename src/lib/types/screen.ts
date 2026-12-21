@@ -18,6 +18,12 @@ export interface ProductsPageState {
   coffeeShop: Member | null;
   chosenProduct: Product | null;
   products: Product[];
+  engagementRevision: number;
+  engagementDataVersion: number;
+  confirmedEngagement: Record<string, {
+    like?: { revision: number; sessionVersion: number; productLikes: number; isLiked: boolean };
+    view?: { revision: number; productViews: number };
+  }>;
 }
 
 export interface OrdersPageState {

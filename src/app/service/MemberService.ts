@@ -3,7 +3,9 @@ import { serverApi } from "../../lib/config";
 import { LoginInput, Member, MemberInput, MemberUpdateInput } from "../../lib/types/member";
 
 let authSessionVersion = 0;
+const pendingMemberDetails = new Map<number, Promise<Member>>();
 export function getAuthSessionVersion(): number { return authSessionVersion; }
+export function invalidateAuthSession(): void { authSessionVersion += 1; }
 
 function storeMember(member: Member): Member {
   const safeMember: Member & { accessToken?: unknown } = { ...member };
@@ -30,9 +32,15 @@ class MemberService {
     this.path = serverApi;
   }
 
-  public async getMemberDetails(): Promise<Member> {
-    const result = await axios.get<Member>(`${this.path}/member/detail`, { withCredentials: true });
-    return result.data;
+  public getMemberDetails(): Promise<Member> {
+    const version = getAuthSessionVersion();
+    const pending = pendingMemberDetails.get(version);
+    if (pending) return pending;
+    const request = axios.get<Member>(`${this.path}/member/detail`, { withCredentials: true })
+      .then(result => result.data)
+      .finally(() => { if (pendingMemberDetails.get(version) === request) pendingMemberDetails.delete(version); });
+    pendingMemberDetails.set(version, request);
+    return request;
   }
 
   public async getTopUsers(): Promise<Member[]> {
@@ -56,9 +64,9 @@ class MemberService {
   }
 
   public async signup(input: MemberInput): Promise<Member> {
-    authSessionVersion += 1;
     try {
       const result = await axios.post<{ member: Member }>(`${this.path}/member/signup`, input, { withCredentials: true });
+      authSessionVersion += 1;
       return storeMember(result.data.member);
     } catch (err) {
       logFailure("signup", err);
@@ -67,9 +75,9 @@ class MemberService {
   }
 
   public async login(input: LoginInput): Promise<Member> {
-    authSessionVersion += 1;
     try {
       const result = await axios.post<{ member: Member }>(`${this.path}/member/login`, input, { withCredentials: true });
+      authSessionVersion += 1;
       return storeMember(result.data.member);
     } catch (err) {
       logFailure("login", err);
@@ -78,10 +86,9 @@ class MemberService {
   }
 
   public async logout(): Promise<boolean> {
-    authSessionVersion += 1;
     try {
       const result = await axios.post<{ logout: boolean }>(`${this.path}/member/logout`, {}, { withCredentials: true });
-      localStorage.removeItem("memberData");
+      if (result.data.logout) { authSessionVersion += 1; localStorage.removeItem("memberData"); }
       return result.data.logout;
     } catch (err) {
       logFailure("logout", err);

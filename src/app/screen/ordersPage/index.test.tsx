@@ -37,7 +37,7 @@ function respondByStatus(url: string) {
 beforeEach(() => { http.get.mockReset(); http.post.mockReset(); http.get.mockImplementation(respondByStatus); (sweetErrorHandling as jest.Mock).mockResolvedValue(undefined); jest.spyOn(window, 'confirm').mockReturnValue(true); });
 afterEach(() => jest.restoreAllMocks());
 
-test('fetches all statuses once, displays historical prices and protects demo card fields', async () => {
+test('fetches all statuses once, displays historical prices and describes demo payment', async () => {
   const { store } = setup();
   expect(await screen.findByText('Actual product')).toBeInTheDocument();
   expect(http.get).toHaveBeenCalledTimes(3);
@@ -46,19 +46,19 @@ test('fetches all statuses once, displays historical prices and protects demo ca
   expect(screen.getByText('Product unavailable')).toBeInTheDocument();
   expect(screen.getByRole('img', { name: 'Actual product' })).toHaveAttribute('src', 'http://localhost:5001/uploads/product.jpg');
   expect(screen.getByRole('img', { name: 'Product image unavailable' })).toBeInTheDocument();
-  expect(screen.getByText('$12')).toBeInTheDocument();
-  expect(screen.getAllByText('$24').length).toBeGreaterThan(0);
-  expect(screen.queryByText('$99')).not.toBeInTheDocument();
-  expect(screen.getByText('$29')).toBeInTheDocument();
+  expect(screen.getByText('$12.00')).toBeInTheDocument();
+  expect(screen.getAllByText('$24.00').length).toBeGreaterThan(0);
+  expect(screen.queryByText('$99.00')).not.toBeInTheDocument();
+  expect(screen.getByText('$29.00')).toBeInTheDocument();
   expect(screen.getByText('Alice')).toBeInTheDocument();
   expect(screen.getByText('A address')).toBeInTheDocument();
   expect(screen.getByAltText('Member profile')).toHaveAttribute('src', '/icons/default-user.svg');
   expect(screen.getByText(/No real money will be charged/)).toBeInTheDocument();
-  expect(screen.getByLabelText('Card number')).toHaveAttribute('readonly');
-  expect(screen.getByLabelText('CVV')).toHaveAttribute('readonly');
-  fireEvent.click(screen.getByRole('tab', { name: 'PROCESS ORDERS' }));
-  expect(await screen.findByText(/Displayed time:/)).toBeInTheDocument();
-  fireEvent.click(screen.getByRole('tab', { name: 'FINISHED ORDERS' }));
+  expect(screen.queryByLabelText('Card number')).not.toBeInTheDocument();
+  expect(screen.queryByLabelText('CVV')).not.toBeInTheDocument();
+  fireEvent.click(screen.getByRole('tab', { name: 'PROCESSING' }));
+  expect(await screen.findByText(/Ordered:/)).toBeInTheDocument();
+  fireEvent.click(screen.getByRole('tab', { name: 'COMPLETED' }));
   expect(screen.queryByRole('button', { name: 'Verify to Fulfil' })).not.toBeInTheDocument();
   expect(http.get).toHaveBeenCalledTimes(3);
 });
@@ -76,7 +76,7 @@ test('demo payment confirms, uses currentTarget id, prevents duplicates, then re
   expect(http.post).toHaveBeenCalledWith('http://localhost:5001/order/update', { orderId: 'order-1', orderStatus: 'PROCESS' }, { withCredentials: true });
   expect(button).toBeDisabled();
   await act(async () => { complete({ data: { updatedOrder: processOrder } }); });
-  await waitFor(() => expect(screen.getByRole('tab', { name: 'PROCESS ORDERS' })).toHaveAttribute('aria-selected', 'true'));
+  await waitFor(() => expect(screen.getByRole('tab', { name: 'PROCESSING' })).toHaveAttribute('aria-selected', 'true'));
   await waitFor(() => expect(http.get).toHaveBeenCalledTimes(6));
 });
 
@@ -89,12 +89,12 @@ test('cancel and finish only transition after confirmation and backend success',
   expect(http.post).not.toHaveBeenCalled();
   fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
   await waitFor(() => expect(http.post).toHaveBeenCalledWith('http://localhost:5001/order/update', { orderId: 'order-1', orderStatus: 'DELETE' }, { withCredentials: true }));
-  expect(screen.getByRole('tab', { name: 'PAUSED ORDERS' })).toHaveAttribute('aria-selected', 'true');
+  expect(screen.getByRole('tab', { name: 'PENDING' })).toHaveAttribute('aria-selected', 'true');
   await waitFor(() => expect(http.get).toHaveBeenCalledTimes(6));
-  fireEvent.click(screen.getByRole('tab', { name: 'PROCESS ORDERS' }));
+  fireEvent.click(screen.getByRole('tab', { name: 'PROCESSING' }));
   fireEvent.click(await screen.findByRole('button', { name: 'Verify to Fulfil' }));
   await waitFor(() => expect(http.post).toHaveBeenCalledWith('http://localhost:5001/order/update', { orderId: 'order-2', orderStatus: 'FINISH' }, { withCredentials: true }));
-  await waitFor(() => expect(screen.getByRole('tab', { name: 'FINISHED ORDERS' })).toHaveAttribute('aria-selected', 'true'));
+  await waitFor(() => expect(screen.getByRole('tab', { name: 'COMPLETED' })).toHaveAttribute('aria-selected', 'true'));
 });
 
 test('failed action preserves orders and selected tab and reports the failure', async () => {
@@ -104,7 +104,7 @@ test('failed action preserves orders and selected tab and reports the failure', 
   await screen.findByText('Actual product');
   fireEvent.click(screen.getByRole('button', { name: 'Demo Payment' }));
   await waitFor(() => expect(sweetErrorHandling).toHaveBeenCalled());
-  expect(screen.getByRole('tab', { name: 'PAUSED ORDERS' })).toHaveAttribute('aria-selected', 'true');
+  expect(screen.getByRole('tab', { name: 'PENDING' })).toHaveAttribute('aria-selected', 'true');
   expect(screen.getByText('Actual product')).toBeInTheDocument();
   expect(screen.getByRole('button', { name: 'Demo Payment' })).toBeEnabled();
 });
@@ -118,7 +118,7 @@ test('account switch hides cached orders and ignores earlier account responses',
   phase = 'new';
   fireEvent.click(screen.getByRole('button', { name: 'Switch account' }));
   expect(screen.getByText('Bob')).toBeInTheDocument();
-  await screen.findByText('No paused orders');
+  await screen.findByText('No pending orders');
   await act(async () => { oldResponses.forEach((resolve) => resolve({ data: { ordersList: [order] } })); });
   expect(screen.queryByText('Actual product')).not.toBeInTheDocument();
   expect(store.getState().ordersPage.pausedOrders).toEqual([]);
@@ -135,7 +135,7 @@ test('previously displayed orders disappear immediately when another account sta
   http.get.mockImplementation(() => new Promise(() => {}));
   fireEvent.click(screen.getByRole('button', { name: 'Switch account' }));
   expect(screen.queryByText('Actual product')).not.toBeInTheDocument();
-  expect(screen.getByRole('status')).toHaveTextContent('Buyurtmalar yuklanmoqda');
+  expect(screen.getByRole('status')).toHaveTextContent('Loading orders...');
   expect(store.getState().ordersPage.pausedOrders).toEqual([]);
 });
 
@@ -147,9 +147,9 @@ test('a previous account’s pending action cannot change the new account’s ta
   fireEvent.click(screen.getByRole('button', { name: 'Demo Payment' }));
   http.get.mockResolvedValue({ data: { ordersList: [] } });
   fireEvent.click(screen.getByRole('button', { name: 'Switch account' }));
-  await screen.findByText('No paused orders');
+  await screen.findByText('No pending orders');
   await act(async () => { complete({ data: { updatedOrder: processOrder } }); });
-  expect(screen.getByRole('tab', { name: 'PAUSED ORDERS' })).toHaveAttribute('aria-selected', 'true');
+  expect(screen.getByRole('tab', { name: 'PENDING' })).toHaveAttribute('aria-selected', 'true');
   expect(http.get).toHaveBeenCalledTimes(6);
   expect(screen.queryByText('Actual product')).not.toBeInTheDocument();
 });
@@ -164,6 +164,6 @@ test('failed retrieval is shown as an error rather than empty order history', as
   jest.spyOn(console, 'error').mockImplementation(() => {});
   http.get.mockRejectedValue(new Error('network failed'));
   setup();
-  expect(await screen.findByRole('alert')).toHaveTextContent('Buyurtmalarni yuklab bo‘lmadi');
-  expect(screen.queryByText('No paused orders')).not.toBeInTheDocument();
+  expect(await screen.findByRole('alert')).toHaveTextContent('Unable to load orders. Please try again.');
+  expect(screen.queryByText('No pending orders')).not.toBeInTheDocument();
 });

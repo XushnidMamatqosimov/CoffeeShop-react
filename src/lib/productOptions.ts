@@ -1,8 +1,9 @@
+import i18n from './i18n';
 import { Product, ProductVariant } from './types/product';
 import { ProductCollection, ProductType } from './enums/productEnum';
 import { CardItem } from './types/search';
 
-export const optionLabel = (value?: string | null): string => value ? ({ SMALL: 'Small', REGULAR: 'Regular', LARGE: 'Large', STANDARD: 'Standard size', HOT: 'Hot', ICE: 'Ice' } as Record<string, string>)[value] || value : '';
+export const optionLabel = (value?: string | null): string => value ? i18n.t(`options.${value}`, { defaultValue: value }) : ''; 
 export const optionStock = (product: Product, variant?: ProductVariant): number | undefined =>
   product.productInventoryMode === 'SHARED' || !product.productVariants?.length ? product.productCount : variant?.variantCount ?? undefined;
 export const optionOrderable = (product: Product, variant: ProductVariant): boolean => {

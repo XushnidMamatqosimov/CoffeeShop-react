@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
 import CloseIcon from '@mui/icons-material/Close';
@@ -9,8 +10,10 @@ import ShoppingBagOutlinedIcon from '@mui/icons-material/ShoppingBagOutlined';
 import Pagination from '@mui/material/Pagination';
 import PaginationItem from '@mui/material/PaginationItem';
 import { FormEvent, useEffect, useState } from 'react';
-import { useDispatch, useSelector } from 'react-redux';
+import { useDispatch, useSelector, useStore } from 'react-redux';
 import { Link } from 'react-router-dom';
+import { formatMoney } from '../../../lib/i18n';
+import { optionLabel } from '../../../lib/productOptions';
 import { serverApi } from '../../../lib/config';
 import { ProductCollection } from '../../../lib/enums/productEnum';
 import { basketItem, optionOrderable } from '../../../lib/productOptions';
@@ -20,7 +23,11 @@ import CoffeeDropdown from '../../components/dropdown/CoffeeDropdown';
 import { useGlobals } from '../../hooks/useGlobal';
 import ProductService from '../../service/ProductService';
 import { retrieveProducts } from './selector';
-import { setProducts } from './slice';
+import { beginEngagementRead, recordFetchedEngagement, setProducts } from './slice';
+import { syncHomeEngagement } from '../homePage/slice';
+import type { RootState } from '../../store';
+import { getAuthSessionVersion } from '../../service/MemberService';
+import { mergeConfirmedEngagement } from './engagement';
 
 const categories = [
   { label: 'All', value: undefined },
@@ -35,22 +42,19 @@ const sorting = [
   { label: 'Price', value: 'productPrice' },
   { label: 'Most Viewed', value: 'productViews' },
 ];
-const currency = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
 
 interface ProductsProps {
   onAdd: (item: CardItem) => void;
 }
 
 function MenuProductCard({ product, onAdd }: ProductsProps & { product: Product }) {
+  const { t } = useTranslation();
   const [failedImage, setFailedImage] = useState<string>();
   const image = product.productImages?.[0]?.trim();
   const imageUrl = image ? `${serverApi.replace(/\/+$/, '')}/${image.replace(/^\/+/, '')}` : undefined;
   const productPath = `/products/${product._id}`;
   const name = product.productName.trim();
-  const category = product.productCollection
-    .toLowerCase()
-    .replace(/_+/g, ' ')
-    .replace(/\b\w/g, letter => letter.toUpperCase());
+  const category = optionLabel(product.productCollection);
   const variants = product.productVariants || [];
   const orderable = variants.filter(variant => optionOrderable(product, variant));
   const inStock = variants.length ? orderable.length > 0 : product.productCount > 0;
@@ -63,37 +67,37 @@ function MenuProductCard({ product, onAdd }: ProductsProps & { product: Product 
         {imageUrl && failedImage !== imageUrl ? (
           <img src={imageUrl} alt={name} loading="lazy" onError={() => setFailedImage(imageUrl)} />
         ) : (
-          <span className="menu-card-image-fallback" role="img" aria-label={`${name}: product image unavailable`}>
+          <span className="menu-card-image-fallback" role="img" aria-label={t('common.image_unavailable', { name })}>
             <CoffeeOutlinedIcon aria-hidden="true" />
           </span>
         )}
-        {!inStock && <span className="menu-stock-label">Out of stock</span>}
+        {!inStock && <span className="menu-stock-label">{t('menu.out_of_stock')}</span>}
       </div>
       <div className="menu-card-body">
         <p className="menu-card-category">{category}</p>
         <h2 className="menu-card-name"><Link className="menu-card-link" to={productPath}>{name}</Link></h2>
         <div className="menu-card-price">
-          {optionPrices.size > 1 && <span>From </span>}
-          {currency.format(product.productPrice)}
+          {optionPrices.size > 1 && <span>{t('menu.from')} </span>}
+          {formatMoney(product.productPrice)}
         </div>
         <div className="menu-card-footer">
           <div className="menu-card-metrics">
-            <span><RemoveRedEyeOutlinedIcon aria-hidden="true" /> {product.productViews} views</span>
-            {product.productLikes != null && <span><FavoriteBorderIcon aria-hidden="true" /> {product.productLikes} likes</span>}
+            <span><RemoveRedEyeOutlinedIcon aria-hidden="true" /> {product.productViews} {t('menu.views')}</span>
+            {product.productLikes != null && <span><FavoriteBorderIcon aria-hidden="true" /> {product.productLikes} {t('menu.likes')}</span>}
           </div>
           {canAddDirectly && (
             <button
               className="menu-card-action"
               type="button"
-              aria-label={`Add ${name} to basket`}
-              title="Add to Basket"
+              aria-label={t('common.add_product', { name })}
+              title={t('menu.add_to_basket')}
               onClick={() => onAdd(basketItem(product, orderable[0]))}
             >
               <ShoppingBagOutlinedIcon aria-hidden="true" />
             </button>
           )}
           {!canAddDirectly && inStock && (
-            <Link className="menu-card-action" to={productPath} aria-label={`Choose options for ${name}`} title="Choose options">
+            <Link className="menu-card-action" to={productPath} aria-label={t('common.choose_product', { name })} title={t('menu.choose_options')}>
               <ShoppingBagOutlinedIcon aria-hidden="true" />
             </Link>
           )}
@@ -104,38 +108,52 @@ function MenuProductCard({ product, onAdd }: ProductsProps & { product: Product 
 }
 
 export default function Products({ onAdd }: ProductsProps) {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
   const products = useSelector(retrieveProducts);
-  const { authMember } = useGlobals();
+  const { authMember, authLoading } = useGlobals();
+  const signedIn = !!authMember;
+  const store = useStore<RootState>();
   const [productSearch, setProductSearch] = useState<ProductInquiry>({ page: 1, limit: 8, order: 'createdAt', search: '' });
   const [searchText, setSearchText] = useState('');
   const [requestState, setRequestState] = useState<'loading' | 'ready' | 'error'>('loading');
   const [hasNextPage, setHasNextPage] = useState(false);
 
   useEffect(() => {
+    if (authLoading) return;
     let current = true;
+    dispatch(beginEngagementRead());
+    const startedAt = store.getState().productsPage.engagementRevision;
+    const sessionVersion = getAuthSessionVersion();
+    const active = () => current && getAuthSessionVersion() === sessionVersion;
     setRequestState('loading');
     setHasNextPage(false);
     dispatch(setProducts([]));
-    const service = new ProductService();
+    const service = new ProductService(store.getState().productsPage.engagementDataVersion);
 
     service.getProducts(productSearch).then(data => {
-      if (!current) return;
-      dispatch(setProducts(data));
+      if (!active()) return;
+      const products = data.map(product => {
+        const merged = mergeConfirmedEngagement(product, store.getState(), startedAt, sessionVersion);
+        return signedIn ? merged : { ...merged, isLiked: false };
+      });
+      dispatch(recordFetchedEngagement({ products, startedAt, sessionVersion }));
+      dispatch(syncHomeEngagement(products));
+      dispatch(setProducts(products));
       setRequestState('ready');
       if (data.length < productSearch.limit) return;
 
       // The API has no total. Check the first result beyond this page.
       const nextOffset = productSearch.page * productSearch.limit;
       service.getProducts({ ...productSearch, page: nextOffset + 1, limit: 1 })
-        .then(next => { if (current) setHasNextPage(next.length > 0); })
-        .catch(() => { if (current) setHasNextPage(true); });
+        .then(next => { if (active()) setHasNextPage(next.length > 0); })
+        .catch(() => { if (active()) setHasNextPage(true); });
     }).catch(() => {
-      if (current) setRequestState('error');
+      if (active()) setRequestState('error');
     });
 
     return () => { current = false; };
-  }, [dispatch, productSearch, authMember?._id]);
+  }, [dispatch, productSearch, authMember?._id, authLoading, signedIn, store]);
 
   function changeSearchText(value: string) {
     setSearchText(value);
@@ -159,31 +177,31 @@ export default function Products({ onAdd }: ProductsProps) {
 
       <div className="menu-container">
         <header className="menu-header">
-          <p className="menu-eyebrow">THE COFFEESHOP COLLECTION</p>
-          <h1>Menu</h1>
-          <p className="menu-intro">Discover your favorite coffee, tea, drinks, and sweet treats.</p>
+          <p className="menu-eyebrow">{t('menu.the_coffeeshop_collection')}</p>
+          <h1>{t('menu.menu')}</h1>
+          <p className="menu-intro">{t('menu.discover_your_favorite_coffee_tea_drinks_and_sweet_trea')}</p>
         </header>
 
-        <form className="menu-search" onSubmit={submitSearch} role="search" aria-label="Menu">
+        <form className="menu-search" onSubmit={submitSearch} role="search" aria-label={t('menu.menu')}>
           <input
             type="search"
             name="search"
-            placeholder="Search our menu..."
-            aria-label="Search our menu"
+            placeholder={t('menu.search_our_menu')}
+            aria-label={t('menu.search_our_menu_2')}
             value={searchText}
             onChange={event => changeSearchText(event.target.value)}
           />
           {searchText && (
-            <button className="menu-search-clear" type="button" aria-label="Clear search" onClick={() => changeSearchText('')}>
+            <button className="menu-search-clear" type="button" aria-label={t('menu.clear_search')} onClick={() => changeSearchText('')}>
               <CloseIcon aria-hidden="true" />
             </button>
           )}
-          <button className="menu-search-submit" type="submit" aria-label="Search" title="Search">
+          <button className="menu-search-submit" type="submit" aria-label={t('menu.search')} title={t('menu.search')}>
             <SearchIcon aria-hidden="true" />
           </button>
         </form>
 
-        <div className="menu-filters" role="group" aria-label="Product categories">
+        <div className="menu-filters" role="group" aria-label={t('menu.product_categories')}>
           {categories.map(({ label, value }) => (
             <button
               type="button"
@@ -191,7 +209,7 @@ export default function Products({ onAdd }: ProductsProps) {
               aria-pressed={productSearch.productCollection === value}
               onClick={() => setProductSearch(current => ({ ...current, page: 1, productCollection: value }))}
             >
-              {label}
+              {value ? optionLabel(value) : t('common.all')}
             </button>
           ))}
         </div>
@@ -199,30 +217,33 @@ export default function Products({ onAdd }: ProductsProps) {
         <div className="menu-toolbar">
           <CoffeeDropdown
             className="menu-sort"
-            label="Sort by"
+            label={t('menu.sort_by')}
             value={productSearch.order}
-            options={sorting}
+            options={sorting.map(option => ({ ...option, label: t(option.value === 'createdAt' ? 'common.newest' : option.value === 'productPrice' ? 'common.price' : 'common.most_viewed') }))}
             onChange={order => setProductSearch(current => ({ ...current, page: 1, order }))}
           />
         </div>
 
         <div className="menu-grid" aria-busy={requestState === 'loading'}>
-          {requestState === 'loading' && <p className="menu-feedback" role="status">Loading products...</p>}
+          {requestState === 'loading' && <p className="menu-feedback" role="status">{t('menu.loading_products')}</p>}
           {requestState === 'error' && (
             <div className="menu-feedback" role="alert">
-              <p>Unable to load products. Please try again.</p>
-              <button type="button" onClick={() => setProductSearch(current => ({ ...current }))}>Try again</button>
+              <p>{t('menu.unable_to_load_products_please_try_again')}</p>
+              <button type="button" onClick={() => setProductSearch(current => ({ ...current }))}>{t('menu.try_again')}</button>
             </div>
           )}
           {requestState === 'ready' && (products.length
             ? products.map(product => <MenuProductCard key={product._id} product={product} onAdd={onAdd} />)
-            : <p className="menu-feedback" role="status">No products available.</p>)}
+            : <p className="menu-feedback" role="status">{t('menu.no_products_available')}</p>)}
         </div>
 
         {pageCount > 1 && (
           <Pagination
             className="menu-pagination"
-            aria-label="Menu pages"
+            aria-label={t('menu.menu_pages')}
+            getItemAriaLabel={(type, page, selected) => type === 'page'
+              ? t(selected ? 'menu.current_page' : 'menu.page_number', { page })
+              : t(`menu.${type === 'previous' ? 'previous' : type === 'next' ? 'next' : type === 'first' ? 'first' : 'last'}_page`)}
             count={pageCount}
             page={productSearch.page}
             onChange={(_, page) => setProductSearch(current => ({ ...current, page }))}
