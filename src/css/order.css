@@ -65,3 +65,8 @@
 .order-page .title-dish { font-size: 17px; }
 .order-page .order-actions .MuiButton-root { min-height: 38px; border-radius: 9px; }
 @media (max-width: 600px) { .order-page { padding: 34px 0 55px; } .order-page .table_list .MuiTab-root { font-size: 10px; } }
+.order-page .order-type-badge { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; padding: 15px 22px 4px; font-size: 12px; color: #795e4c; }
+.order-page .order-type-label { font-weight: 600; }
+.order-page .order-type-value { display: inline-flex; align-items: center; gap: 5px; padding: 5px 9px; border: 1px solid #e8ddd0; border-radius: 999px; background: #f7f3ed; color: #38271f; font-weight: 600; }
+.order-page .order-type-value svg { font-size: 16px; color: #b77945; }
+.order-page .order-confirmation { margin: 0 0 18px; padding: 12px 15px; border-radius: 9px; background: #e9f1ea; color: #385a42; font-size: 14px; }

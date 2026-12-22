@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { useEffect, useRef, useState } from 'react';
-import { Box, Button, Container, Stack } from '@mui/material';
+import { Alert, Box, Button, Container, Snackbar, Stack } from '@mui/material';
 import CoffeeOutlinedIcon from '@mui/icons-material/CoffeeOutlined';
 import LocalFireDepartmentOutlinedIcon from '@mui/icons-material/LocalFireDepartmentOutlined';
 import AcUnitIcon from '@mui/icons-material/AcUnit';
@@ -30,7 +30,7 @@ import type { RootState } from '../../store';
 import { getAuthSessionVersion } from '../../service/MemberService';
 import { mergeConfirmedEngagement } from './engagement';
 
-export default function ChosenProduct({ onAdd }: { onAdd: (item: CardItem) => void }) {
+export default function ChosenProduct({ onAdd }: { onAdd: (item: CardItem) => boolean | void }) {
   const { t } = useTranslation();
   const { productId: routeProductId } = useParams<{ productId: string }>();
   const productId = /^[a-f\d]{24}$/i.test(routeProductId) ? routeProductId.toLowerCase() : routeProductId;
@@ -44,6 +44,7 @@ export default function ChosenProduct({ onAdd }: { onAdd: (item: CardItem) => vo
   const [state, setState] = useState<'loading' | 'ready' | 'error'>('loading');
   const [size, setSize] = useState('');
   const [type, setType] = useState('');
+  const [basketNotice, setBasketNotice] = useState<'success' | 'error' | null>(null);
   const like = useProductLike(product || { _id: productId } as import('../../../lib/types/product').Product);
   useEffect(() => {
     if (authLoading) return;
@@ -88,6 +89,19 @@ export default function ChosenProduct({ onAdd }: { onAdd: (item: CardItem) => vo
     const availableTypes = Array.from(new Set(variants.filter(v => v.variantSize === next && optionOrderable(product, v)).map(v => v.variantType).filter((v): v is string => !!v)));
     setType(availableTypes.includes(type) ? type : availableTypes.length === 1 ? availableTypes[0] : '');
   };
+  const addToBasket = () => {
+    try {
+      if (onAdd(basketItem(product, selected)) === false) {
+        setBasketNotice('error');
+        return;
+      }
+      setSize('');
+      setType('');
+      setBasketNotice('success');
+    } catch {
+      setBasketNotice('error');
+    }
+  };
   return <main className="chosen-product">
     <Box component="h1" className="title">{t('product.product_details')}</Box>
     <Container className="product-container">
@@ -117,9 +131,14 @@ export default function ChosenProduct({ onAdd }: { onAdd: (item: CardItem) => vo
           </section>}
         </div>}
         <p className="detail-availability">{canAdd ? selected && optionStock(product, selected) !== undefined ? t('product.stock_count', { count: optionStock(product, selected) }) : t('product.in_stock_label') : variants.length && !size ? t('product.please_select_a_size') : typed && !type ? t('product.please_select_a_type') : t('product.this_product_option_is_currently_unavailable')}</p>
-        <div className="button-box"><Button variant="contained" disabled={!canAdd} startIcon={<ShoppingCartOutlinedIcon aria-hidden="true" />} onClick={() => onAdd(basketItem(product, selected))}>{t('product.add_to_basket')}</Button></div>
+        <div className="button-box"><Button variant="contained" disabled={!canAdd} startIcon={<ShoppingCartOutlinedIcon aria-hidden="true" />} onClick={addToBasket}>{t('product.add_to_basket')}</Button></div>
         {!!variants.length && <p className="detail-selected">{t('product.selected')} {[optionLabel(size), typed ? optionLabel(type) : ''].filter(Boolean).join(' · ') || t('product.choose_an_option')}</p>}
       </Box></Stack>
     </Container>
+    <Snackbar open={basketNotice !== null} autoHideDuration={3500} onClose={() => setBasketNotice(null)} className="basket-notice" anchorOrigin={{ vertical: 'top', horizontal: 'center' }}>
+      <Alert severity={basketNotice === 'success' ? 'success' : 'error'} onClose={() => setBasketNotice(null)} role={basketNotice === 'success' ? 'status' : 'alert'}>
+        {basketNotice === 'success' ? t('product.added_to_basket') : t('product.basket_add_failed')}
+      </Alert>
+    </Snackbar>
   </main>;
 }

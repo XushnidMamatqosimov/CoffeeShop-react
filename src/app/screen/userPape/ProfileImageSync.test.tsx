@@ -14,7 +14,7 @@ jest.mock('../../../lib/sweetAlert', () => ({ sweetErrorHandling: jest.fn().mock
 const request = axios as jest.MockedFunction<typeof axios>;
 const member = { _id: 'member-a', memberNick: 'Alice', memberPhone: '010111', memberType: 'USER', memberImage: 'uploads/old.jpg' } as Member;
 const other = { _id: 'member-b', memberNick: 'Bob', memberPhone: '010222', memberType: 'USER' } as Member;
-const props = { cardItems: [], onAdd: jest.fn(), onRemove: jest.fn(), onDelete: jest.fn(), onDeleteAll: jest.fn(), setSignupOpen: jest.fn(), setLoginOpen: jest.fn(), anchorEl: null, handleLogoutClick: jest.fn(), handleCloseLogout: jest.fn(), handleLogoutRequest: jest.fn() };
+const props = { orderType: null, setOrderType: jest.fn(), cardItems: [], onAdd: jest.fn(), onRemove: jest.fn(), onDelete: jest.fn(), onDeleteAll: jest.fn(), setSignupOpen: jest.fn(), setLoginOpen: jest.fn(), anchorEl: null, handleLogoutClick: jest.fn(), handleCloseLogout: jest.fn(), handleLogoutRequest: jest.fn() };
 
 function setup() {
   localStorage.setItem('memberData', JSON.stringify(member));

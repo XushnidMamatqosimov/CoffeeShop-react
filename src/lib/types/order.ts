@@ -1,4 +1,5 @@
-import { OrderStatus } from "../enums/orderEnum";
+import { OrderStatus, OrderType } from "../enums/orderEnum";
+import { DemoPayment } from './payment';
 import { Product } from "./product";
 
 export interface OrderItem {
@@ -19,6 +20,8 @@ export interface OrderItem {
 
 export interface Order {
   _id: string;
+  orderType?: OrderType;
+  payments?: DemoPayment[];
   orderTotal: number;
   orderDelivery: number;
   orderStatus: OrderStatus;
@@ -36,6 +39,12 @@ export interface OrderItemInput {
   variantId?: string;
   productId: string;
   orderId?: string;
+}
+
+export interface OrderCreateInput {
+  idempotencyKey: string;
+  orderType: OrderType;
+  items: OrderItemInput[];
 }
 
 export interface OrderInquiry {

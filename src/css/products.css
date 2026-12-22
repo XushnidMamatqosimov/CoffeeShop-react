@@ -361,3 +361,12 @@
 .menu-page .menu-card-body { padding: 12px; }
 .menu-page .menu-card-footer { min-height: 46px; padding-top: 6px; }
 .products-page .detail-load-error { min-height: 240px; padding: 60px 24px; text-align: center; color: var(--coffee-text-secondary); }
+
+/* Basket confirmation remains readable on small screens. */
+.basket-notice.MuiSnackbar-root { top: max(24px, env(safe-area-inset-top)); width: min(420px, calc(100vw - 32px)); }
+.basket-notice .MuiAlert-root { width: 100%; align-items: center; padding: 13px 16px; border: 1px solid #d4dfd0; border-radius: 14px; background: #f6faf3; color: #31513b; box-shadow: 0 12px 34px rgba(56, 39, 31, .17), 0 2px 8px rgba(56, 39, 31, .07); font-size: 14px; font-weight: 600; line-height: 1.45; }
+.basket-notice .MuiAlert-icon { color: #527a59; opacity: 1; }
+.basket-notice .MuiAlert-action { align-items: center; padding-top: 0; color: inherit; }
+.basket-notice .MuiAlert-standardError { border-color: #e8c9c2; background: #fff6f2; color: #8b4038; }
+.basket-notice .MuiAlert-standardError .MuiAlert-icon { color: #a94c42; }
+@media (max-width: 600px) { .basket-notice.MuiSnackbar-root { top: max(16px, env(safe-area-inset-top)); left: 16px; right: 16px; width: auto; transform: none; } }

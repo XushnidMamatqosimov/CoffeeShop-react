@@ -2,7 +2,7 @@ import axios from "axios";
 import MemberService from "./service/MemberService";
 import ProductService from "./service/ProductService";
 import OrderService from "./service/OrderService";
-import { OrderStatus } from "../lib/enums/orderEnum";
+import { OrderStatus, OrderType } from "../lib/enums/orderEnum";
 import { ProductCollection } from "../lib/enums/productEnum";
 
 jest.mock("axios");
@@ -100,8 +100,8 @@ test("order methods transform basket items and extract each response wrapper", a
   http.post.mockResolvedValueOnce({ data: { order } }).mockResolvedValueOnce({ data: { updatedOrder: order } });
   http.get.mockResolvedValueOnce({ data: { ordersList: [order] } });
   const basket = [{ _id: "product-1", quantity: 2, price: 7, name: "Coffee", image: "x" }];
-  await expect(service.createOrder(basket)).resolves.toEqual(order);
-  expect(http.post).toHaveBeenNthCalledWith(1, `${base}/order/create`, [{ productId: "product-1", itemQuantity: 2, itemPrice: 7 }], { withCredentials: true });
+  await expect(service.createOrder(basket, OrderType.DINE_IN, 'checkout_test')).resolves.toEqual(order);
+  expect(http.post).toHaveBeenNthCalledWith(1, `${base}/order/create`, { orderType: OrderType.DINE_IN, idempotencyKey: 'checkout_test', items: [{ productId: "product-1", itemQuantity: 2 }] }, { withCredentials: true });
   await expect(service.getMyOrders({ page: 2, limit: 5, orderStatus: OrderStatus.PAUSE })).resolves.toEqual([order]);
   expect(http.get).toHaveBeenCalledWith(`${base}/order/getAll?page=2&limit=5&orderStatus=PAUSE`, { withCredentials: true });
   const update = { orderId: "order-1", orderStatus: OrderStatus.PROCESS };
@@ -118,7 +118,7 @@ const failures: Array<[string, "get" | "post" | "request", () => Promise<unknown
   ["updateMember", "request", () => new MemberService().updateMember({})],
   ["getProducts", "get", () => new ProductService().getProducts({ order: "createdAt", page: 1, limit: 4 })],
   ["getProduct", "get", () => new ProductService().getProduct("product-1")],
-  ["createOrder", "post", () => new OrderService().createOrder([])],
+  ["createOrder", "post", () => new OrderService().createOrder([], OrderType.TAKEAWAY, 'checkout_test')],
   ["getMyOrders", "get", () => new OrderService().getMyOrders({ page: 1, limit: 4, orderStatus: OrderStatus.PAUSE })],
   ["updateOrder", "post", () => new OrderService().updateOrder({ orderId: "order-1", orderStatus: OrderStatus.PROCESS })],
 ];
@@ -134,4 +134,12 @@ test.each(failures)("%s propagates errors without logging credentials", async (n
   expect(console.error).toHaveBeenCalledWith(`${name} failed`, 401);
   expect(JSON.stringify((console.error as jest.Mock).mock.calls)).not.toMatch(/secret/);
   expect(localStorage.getItem("memberData")).toBe("unchanged");
+});
+
+
+test('takeaway sends raw enum and variant without client price', async () => {
+  http.post.mockResolvedValueOnce({ data: { order } });
+  const basket = [{ _id: 'product-1', variantId: 'variant-1', quantity: 2, price: 999, name: 'Coffee', image: 'x' }];
+  await expect(new OrderService().createOrder(basket, OrderType.TAKEAWAY, 'checkout_test')).resolves.toEqual(order);
+  expect(http.post).toHaveBeenCalledWith(`${base}/order/create`, { orderType: 'TAKEAWAY', idempotencyKey: 'checkout_test', items: [{ productId: 'product-1', variantId: 'variant-1', itemQuantity: 2 }] }, { withCredentials: true });
 });

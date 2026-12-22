@@ -8,9 +8,12 @@ import { CardItem } from '../../../lib/types/search';
 import { Member } from '../../../lib/types/member';
 import { serverApi } from '../../../lib/config';
 import Basket from './Basket';
+import { OrderType } from '../../../lib/enums/orderEnum';
 import LanguageSwitcher from './LanguageSwitcher';
 
 export interface NavbarProps {
+  orderType: OrderType | null;
+  setOrderType: (type: OrderType | null) => void;
   cardItems: CardItem[];
   onAdd: (item: CardItem) => void;
   onRemove: (item: CardItem) => void;
@@ -37,7 +40,7 @@ export default function Header(props: NavbarProps & { authMember: Member | null;
       {authMember && <><NavLink className="hover-line" activeClassName="underline" to="/orders">{t('navigation.my_orders')}</NavLink><NavLink className="hover-line" activeClassName="underline" to="/member-page">{t('navigation.my_account')}</NavLink></>}
       <NavLink className="hover-line" activeClassName="underline" to="/help">{t('navigation.help')}</NavLink>
     </nav>
-    <div className="header-auth"><LanguageSwitcher /><Basket cardItems={props.cardItems} onAdd={props.onAdd} onRemove={props.onRemove} onDelete={props.onDelete} onDeleteAll={props.onDeleteAll} />
+    <div className="header-auth"><LanguageSwitcher /><Basket orderType={props.orderType} setOrderType={props.setOrderType} cardItems={props.cardItems} onAdd={props.onAdd} onRemove={props.onRemove} onDelete={props.onDelete} onDeleteAll={props.onDeleteAll} />
       {!authMember ? <><Button className="login-button" onClick={() => setLoginOpen(true)}>{t('navigation.sign_in')}</Button><Button className="signup-button" variant="contained" onClick={() => setSignupOpen(true)}>{t('navigation.sign_up')}</Button></> : <>
         <IconButton aria-label={t('navigation.account_menu')} aria-controls={anchorEl ? 'account-menu' : undefined} aria-haspopup="true" aria-expanded={Boolean(anchorEl)} onClick={handleLogoutClick}><img className="user-avatar" src={image} alt={`${authMember.memberNick} profile`} /></IconButton>
         <Menu id="account-menu" anchorEl={anchorEl} open={Boolean(anchorEl)} onClose={handleCloseLogout}><MenuItem onClick={handleLogoutRequest}>{t('navigation.sign_out')}</MenuItem></Menu>

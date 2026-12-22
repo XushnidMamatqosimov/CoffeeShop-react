@@ -1,6 +1,7 @@
 import axios from "axios";
 import { serverApi } from "../../lib/config";
-import { Order, OrderInquiry, OrderItemInput, OrderUpdateInput } from "../../lib/types/order";
+import { Order, OrderCreateInput, OrderInquiry, OrderItemInput, OrderUpdateInput } from "../../lib/types/order";
+import { OrderType } from "../../lib/enums/orderEnum";
 import { CardItem } from "../../lib/types/search";
 
 function logFailure(operation: string, error: unknown): void {
@@ -15,14 +16,15 @@ class OrderService {
     this.path = serverApi;
   }
 
-  public async createOrder(input: CardItem[]): Promise<Order> {
+  public async createOrder(input: CardItem[], orderType: OrderType, idempotencyKey: string): Promise<Order> {
     try {
       const orderItems: OrderItemInput[] = input.map((cardItem) => ({
         itemQuantity: cardItem.quantity,
         ...(cardItem.variantId ? { variantId: cardItem.variantId } : {}),
         productId: cardItem._id,
       }));
-      const result = await axios.post<{ order: Order }>(`${this.path}/order/create`, orderItems, { withCredentials: true });
+      const payload: OrderCreateInput = { orderType, items: orderItems, idempotencyKey };
+      const result = await axios.post<{ order: Order }>(`${this.path}/order/create`, payload, { withCredentials: true });
       return result.data.order;
     } catch (err) {
       logFailure("createOrder", err);

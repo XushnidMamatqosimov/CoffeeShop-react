@@ -1,0 +1,54 @@
+.saved-demo-cards { margin-top: 28px; padding-top: 22px; border-top: 1px solid #e8ddd0; color: #38271f; }
+.saved-demo-cards h2 { font: 500 22px Georgia, serif; margin: 0 0 12px; }
+.demo-card-notice { font-size: 12px; line-height: 1.5; color: #795e4c; }
+.saved-demo-card { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; padding: 12px; margin: 10px 0; border: 1px solid #e8ddd0; border-radius: 10px; background: #fffdfa; }
+.saved-demo-card p { margin: 5px 0 0; color: #795e4c; font-size: 12px; }
+.saved-card-default { margin-left: 8px; color: #456b55; font-size: 11px; }
+.saved-card-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.saved-card-actions button, .demo-card-add, .demo-card-actions button { border: 1px solid #e8ddd0; border-radius: 8px; background: #fffdfa; padding: 8px 10px; color: #38271f; cursor: pointer; }
+.demo-card-form { display: grid; gap: 10px; padding: 12px; border: 1px solid #e8ddd0; border-radius: 10px; }
+.demo-card-form label { display: grid; gap: 4px; font-size: 12px; font-weight: 600; }.demo-card-form input { min-width: 0; width: 100%; padding: 9px; border: 1px solid #c9b8a8; border-radius: 7px; background: #fffdfa; color: #38271f; }
+.demo-card-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }.demo-card-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.payment-summary { display: flex; flex-wrap: wrap; gap: 6px 14px; padding: 10px 22px 4px; color: #795e4c; font-size: 11px; overflow-wrap: anywhere; }
+.payment-summary strong { color: #38271f; }
+.payment-methods { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 8px; margin: 16px 0; }.payment-methods button { padding: 11px 6px; border: 1px solid #e8ddd0; border-radius: 9px; background: #fffdfa; color: #38271f; cursor: pointer; }.payment-methods button[aria-pressed="true"] { border-color: #b77945; box-shadow: 0 0 0 1px #b77945; }.payment-methods button:nth-child(2) { color: #d6001c; }.payment-methods button:nth-child(3) { background: #ffeb00; color: #171717; }
+.payment-dialog .MuiDialog-paper { width: min(100% - 32px, 460px); max-width: 460px; max-height: calc(100dvh - 32px); margin: 16px; border-radius: 18px; background: #fffdfa; color: #38271f; }
+.payment-dialog .MuiDialogTitle-root { padding: 22px 24px 14px; font: 700 23px/1.25 'Playfair Display', Georgia, serif; }.payment-dialog .MuiDialogTitle-root small { display: inline-block; font: 700 10px/1.4 sans-serif; letter-spacing: .12em; margin-left: 8px; color: #a4683e; }
+.payment-dialog .MuiDialogContent-root { padding: 4px 24px 12px; font-size: 14px; line-height: 1.5; overflow-wrap: anywhere; }
+.payment-dialog .MuiDialogContent-root > p { margin: 10px 0; }
+.payment-dialog .MuiDialogContent-root > p:first-child { color: #795e4c; }
+.payment-dialog .MuiDialogContent-root > ul { margin: 10px 0; padding-left: 20px; }
+.payment-dialog .MuiDialogContent-root > label { display: flex; align-items: center; gap: 8px; margin: 14px 0 4px; color: #795e4c; font-size: 13px; }
+.payment-dialog .MuiDialogActions-root { gap: 8px; padding: 12px 24px 22px; }
+.payment-dialog .MuiDialogActions-root .MuiButton-root { font-size: 13px; font-weight: 700; text-transform: none; }
+.payment-dialog .MuiDialogActions-root .MuiButton-root:first-child:not(:disabled) { background: #38271f; color: #fffdfa; padding: 8px 14px; }
+.payment-dialog .MuiDialogActions-root .MuiButton-root:first-child:not(:disabled):hover { background: #543a2d; }
+.payment-dialog .MuiDialogActions-root .MuiButton-root:last-child { color: #795e4c; }
+.payment-dialog .payment-methods button { min-height: 70px; font-size: 13px; font-weight: 700; }
+.payment-dialog fieldset { min-width: 0; margin: 14px 0; padding: 12px; border: 1px solid #e8ddd0; border-radius: 10px; }
+.payment-dialog fieldset > label { display: block; margin: 8px 0; }
+@media (max-width: 420px) { .payment-dialog .MuiDialogTitle-root { padding: 20px 18px 12px; font-size: 21px; }.payment-dialog .MuiDialogContent-root { padding-inline: 18px; }.payment-dialog .MuiDialogActions-root { padding: 10px 18px 18px; } }
+.payment-dialog--PAYCO .MuiDialogTitle-root { background: #c51230; color: #fff; }
+.payment-dialog--PAYCO .MuiDialogTitle-root small { color: #fff; }
+.payment-dialog--KAKAO_PAY .MuiDialogTitle-root { background: #ffeb00; color: #171717; }
+.payment-provider-logo { display: block; width: 54px; height: 25px; object-fit: contain; margin: 0 auto 4px; }.payment-methods span { display: block; }.payment-title-logo { width: 60px; height: 28px; object-fit: contain; vertical-align: middle; margin-right: 10px; }.payment-dialog--PAYCO .payment-title-logo { background: #fff; border-radius: 4px; padding: 3px; }
+/* Saved demo cards and card entry */
+.user-page .saved-demo-cards { margin: 0; padding: clamp(20px, 3vw, 30px); }
+.saved-demo-heading { display: flex; align-items: flex-start; gap: 14px; }
+.saved-demo-heading-icon, .demo-card-form-icon { display: grid; flex: none; place-items: center; width: 44px; height: 44px; color: #a4683e; background: #f4e9dd; border: 1px solid #ead9c7; border-radius: 13px; }
+.saved-demo-heading h2 { margin: 0 0 5px; font: 500 24px/1.2 'Playfair Display', Georgia, serif; }
+.saved-demo-heading .demo-card-notice { margin: 0; max-width: 65ch; }
+.saved-demo-empty { margin: 19px 0 12px; color: #795e4c; font-size: 13px; }
+.saved-demo-card { margin: 16px 0; padding: 15px; border-color: #eadfd4; border-radius: 12px; background: #faf6f1; }
+.saved-demo-card strong { font-size: 14px; letter-spacing: .03em; }.saved-card-default { padding: 4px 7px; border-radius: 999px; background: #e8f0e9; }
+.saved-card-actions button, .demo-card-add, .demo-card-actions button { font: inherit; font-size: 13px; font-weight: 600; transition: background .18s, border-color .18s, transform .18s; }
+.saved-card-actions button:hover:not(:disabled), .demo-card-add:hover:not(:disabled), .demo-card-actions button:hover:not(:disabled) { border-color: #b77945; background: #f5ede5; }
+.demo-card-add { display: inline-flex; align-items: center; gap: 5px; margin-top: 10px; padding: 10px 14px; }.demo-card-add svg { font-size: 18px; }
+.demo-card-form { gap: 16px; margin-top: 18px; padding: clamp(18px, 3vw, 24px); background: #fbf8f4; border-color: #e8ddd0; border-radius: 15px; }
+.demo-card-form-heading { display: flex; align-items: center; gap: 12px; }.demo-card-form-heading strong, .demo-card-form-heading span { display: block; }.demo-card-form-heading strong { color: #38271f; font-size: 15px; }.demo-card-form-heading div > span { margin-top: 3px; color: #795e4c; font-size: 12px; }
+.demo-card-form-notice { display: flex; align-items: flex-start; gap: 8px; margin: 0; padding: 11px 12px; border: 1px solid #ead9c7; border-radius: 10px; background: #f7eee3; color: #795e4c; font-size: 12px; line-height: 1.5; }.demo-card-form-notice svg { flex: none; font-size: 17px; }
+.demo-card-fields { display: grid; gap: 14px; }.demo-card-form label { gap: 6px; color: #38271f; font-size: 12px; }.demo-card-form input { min-height: 44px; padding: 10px 12px; border: 1px solid #d7c7b8; border-radius: 9px; background: #fffdfa; font: inherit; font-size: 14px; transition: border-color .18s, box-shadow .18s; }.demo-card-form input::placeholder { color: #a89789; }.demo-card-form input:focus { outline: none; border-color: #b77945; box-shadow: 0 0 0 3px rgba(183,121,69,.14); }.demo-card-form input[aria-invalid="true"] { border-color: #b9453f; }.demo-card-error { margin: 0; color: #a43d37; font-size: 12px; }
+.demo-card-actions { gap: 9px; }.demo-card-actions button { min-height: 42px; padding: 10px 16px; }.demo-card-actions .demo-card-submit { background: #38271f; border-color: #38271f; color: #fffdfa; }.demo-card-actions .demo-card-submit:hover:not(:disabled) { background: #543a2d; color: #fffdfa; }
+.saved-cards-summary { margin-top: 20px; padding-top: 17px; border-top: 1px solid #e8ddd0; }.saved-cards-summary-heading { display: flex; align-items: center; justify-content: space-between; gap: 10px; color: #795e4c; font-size: 12px; font-weight: 700; }.saved-cards-summary-heading a { color: #a4683e; text-decoration: none; }.saved-cards-summary-heading a:hover { text-decoration: underline; }
+.order-page .order-payment-box .saved-cards-summary > p { margin: 12px 0 0; font-size: 12px; }.saved-cards-summary-list { display: grid; gap: 9px; margin-top: 12px; }.saved-cards-summary-item { display: flex; align-items: center; gap: 10px; min-width: 0; padding: 10px; border: 1px solid #eee3d9; border-radius: 10px; background: #faf6f1; }.saved-cards-summary-icon { display: grid; flex: none; place-items: center; width: 35px; height: 35px; border-radius: 9px; background: #eee2d6; color: #a4683e; }.saved-cards-summary-icon svg { font-size: 19px; }.saved-cards-summary-item div { min-width: 0; flex: 1; }.saved-cards-summary-item strong, .saved-cards-summary-item div span { display: block; overflow-wrap: anywhere; }.saved-cards-summary-item strong { color: #38271f; font-size: 12px; }.saved-cards-summary-item div span { margin-top: 3px; color: #795e4c; font-size: 11px; }.saved-cards-summary-default { color: #456b55; font-size: 10px; font-weight: 700; }
+@media (max-width: 420px) { .demo-card-form { padding: 16px; }.demo-card-actions button { flex: 1; }.saved-demo-heading-icon { width: 38px; height: 38px; } }

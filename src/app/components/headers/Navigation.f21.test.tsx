@@ -5,7 +5,7 @@ import Header from './index';
 import Footer from '../footer';
 import HelpPage from '../../screen/helpPage';
 
-const props = { cardItems: [], onAdd: jest.fn(), onRemove: jest.fn(), onDelete: jest.fn(), onDeleteAll: jest.fn(), setSignupOpen: jest.fn(), setLoginOpen: jest.fn(), anchorEl: null, handleLogoutClick: jest.fn(), handleCloseLogout: jest.fn(), handleLogoutRequest: jest.fn(), authMember: null };
+const props = { orderType: null, setOrderType: jest.fn(), cardItems: [], onAdd: jest.fn(), onRemove: jest.fn(), onDelete: jest.fn(), onDeleteAll: jest.fn(), setSignupOpen: jest.fn(), setLoginOpen: jest.fn(), anchorEl: null, handleLogoutClick: jest.fn(), handleCloseLogout: jest.fn(), handleLogoutRequest: jest.fn(), authMember: null };
 const context = { authMember: null, setAuthMember: jest.fn(), orderBuilder: new Date(), setOrderBuilder: jest.fn() };
 test('mobile navigation exposes links and closes after navigation', () => {
   render(<GlobalContext.Provider value={context}><MemoryRouter><Header {...props} /></MemoryRouter></GlobalContext.Provider>);

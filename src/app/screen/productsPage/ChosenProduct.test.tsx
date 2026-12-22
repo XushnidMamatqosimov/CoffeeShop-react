@@ -64,3 +64,38 @@ test.each([[], undefined, [null, '']])('missing image %p keeps product detail us
   expect(container.querySelector('img[src*="undefined"]')).not.toBeInTheDocument();
   expect(http.get).toHaveBeenCalledTimes(1);
 });
+
+
+test('successful add confirms and clears the selected options without refetching', async () => {
+  const item = { ...product, productInventoryMode: 'SHARED', productVariants: [
+    { _id: 'small-hot', variantSize: 'SMALL', variantType: 'HOT', variantPrice: 7, variantAvailable: true },
+    { _id: 'large-ice', variantSize: 'LARGE', variantType: 'ICE', variantPrice: 8, variantAvailable: true },
+  ] };
+  const { onAdd } = setup(item);
+  onAdd.mockReturnValue(true);
+  await screen.findByText('Fixture latte');
+  fireEvent.click(screen.getByRole('button', { name: 'Small' }));
+  fireEvent.click(screen.getByRole('button', { name: /Hot/i }));
+  fireEvent.click(screen.getByRole('button', { name: /Add to Basket/i }));
+  expect(onAdd).toHaveBeenCalledWith(expect.objectContaining({ variantId: 'small-hot' }));
+  expect(screen.getByText('Added to your basket.')).toBeInTheDocument();
+  expect(screen.getByRole('status').closest('.MuiSnackbar-root')).toHaveClass('MuiSnackbar-anchorOriginTopCenter');
+  expect(screen.getByRole('button', { name: 'Small' })).toHaveAttribute('aria-pressed', 'false');
+  expect(screen.getByRole('button', { name: /Add to Basket/i })).toBeDisabled();
+  expect(http.get).toHaveBeenCalledTimes(1);
+});
+
+test('a rejected add keeps the selection and shows an error', async () => {
+  const item = { ...product, productInventoryMode: 'SHARED', productVariants: [
+    { _id: 'small-hot', variantSize: 'SMALL', variantType: 'HOT', variantPrice: 7, variantAvailable: true },
+    { _id: 'large-ice', variantSize: 'LARGE', variantType: 'ICE', variantPrice: 8, variantAvailable: true },
+  ] };
+  const { onAdd } = setup(item);
+  onAdd.mockReturnValue(false);
+  await screen.findByText('Fixture latte');
+  fireEvent.click(screen.getByRole('button', { name: 'Small' }));
+  fireEvent.click(screen.getByRole('button', { name: /Hot/i }));
+  fireEvent.click(screen.getByRole('button', { name: /Add to Basket/i }));
+  expect(screen.getByText('Could not add this item. Check the available stock and try again.')).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'Small' })).toHaveAttribute('aria-pressed', 'true');
+});

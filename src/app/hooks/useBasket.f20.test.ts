@@ -24,6 +24,31 @@ test('shared stock limits the combined quantity across options', () => {
   const first = { ...small, stockKey: 'coffee', stockLimit: 2 };
   const second = { ...large, stockKey: 'coffee', stockLimit: 2 };
   const { result } = renderHook(() => useBasket());
-  act(() => { result.current.onAdd(first); result.current.onAdd(second); result.current.onAdd(first); });
+  let outcomes: boolean[] = [];
+  act(() => { outcomes = [result.current.onAdd(first), result.current.onAdd(second), result.current.onAdd(first)]; });
+  expect(outcomes).toEqual([true, true, false]);
   expect(result.current.cardItems).toEqual([first, second]);
+});
+
+test('confirmed orders remove only matching purchased lines once, including after refresh', () => {
+  const { result, unmount } = renderHook(() => useBasket());
+  act(() => { result.current.onAdd(small); });
+  const before = JSON.parse(localStorage.getItem('cardData') || '{}');
+  const purchased = [{ productId: small._id, variantId: small.variantId || null, quantity: 1, lineId: before.lineIds['coffee:small-hot'] }];
+  act(() => { result.current.onAdd(small); result.current.onAdd(large); });
+  act(() => result.current.onPurchased('order-1', purchased));
+  expect(result.current.cardItems).toEqual([small, large]);
+  unmount();
+  const restored = renderHook(() => useBasket());
+  act(() => restored.result.current.onPurchased('order-1', purchased));
+  expect(restored.result.current.cardItems).toEqual([small, large]);
+});
+
+test('removing and readding the same product preserves the new line after payment', () => {
+  const { result } = renderHook(() => useBasket());
+  act(() => { result.current.onAdd(small); });
+  const before = JSON.parse(localStorage.getItem('cardData') || '{}');
+  const purchased = [{ productId: small._id, variantId: small.variantId || null, quantity: 1, lineId: before.lineIds['coffee:small-hot'] }];
+  act(() => { result.current.onDelete(small); result.current.onAdd(small); result.current.onPurchased('order-2', purchased); });
+  expect(result.current.cardItems).toEqual([small]);
 });

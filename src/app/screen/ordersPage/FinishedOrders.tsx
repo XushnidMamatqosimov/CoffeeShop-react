@@ -1,3 +1,5 @@
+import PaymentSummary from './PaymentSummary';
+import OrderTypeBadge from './OrderTypeBadge';
 import { useTranslation } from 'react-i18next';
 import { Box, Stack } from '@mui/material';
 import TabPanel from '@mui/lab/TabPanel';
@@ -18,7 +20,7 @@ export default function FinishedOrders() {
   const { finishedOrders } = useSelector(finishedOrdersRetriever);
   return <TabPanel value="3" className="orders-tab-panel"><Stack className="order-list">
     {finishedOrders.length ? finishedOrders.map((order: Order) => <Box key={order._id} className="order-main-box" component="article">
-          <Box className="order-box-scroll">{order.orderItems?.map((item: OrderItem) => {
+          <OrderTypeBadge type={order.orderType} /><PaymentSummary payment={order.payments?.[0]} /><Box className="order-box-scroll">{order.orderItems?.map((item: OrderItem) => {
             const product = order.productData?.filter((entry: Product) => item.productId === entry._id)[0];
             const image = product?.productImages?.[0];
             const imagePath = image ? `${serverApi}/${image.replace(/^\/+/, '')}` : undefined;

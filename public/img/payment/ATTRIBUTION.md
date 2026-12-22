@@ -1,0 +1,2 @@
+- PAYCO wordmark: Wikimedia Commons, “1-1 PAYCO Red.svg”, public domain text logo; trademark rights may apply. https://commons.wikimedia.org/wiki/File:1-1_PAYCO_Red.svg
+- Kakao Pay icon: Donnnno / Arcticons, CC BY-SA 4.0, https://plainicons.com/icons/arcticons/kakao-pay; stroke color specified for this use. License: https://creativecommons.org/licenses/by-sa/4.0/

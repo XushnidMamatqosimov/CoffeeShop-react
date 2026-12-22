@@ -5,9 +5,9 @@ import { useTranslation } from 'react-i18next';
 import { isLanguage } from '../../../lib/i18n';
 
 const choices = [
-  { value: 'en', short: 'ENG', label: 'English' },
-  { value: 'ko', short: 'KOR', label: '한국어' },
-  { value: 'uz', short: 'UZB', label: 'O‘zbekcha' },
+  { value: 'en', short: 'ENG' },
+  { value: 'ko', short: 'KOR' },
+  { value: 'uz', short: 'UZB' },
 ] as const;
 
 export default function LanguageSwitcher() {
@@ -17,7 +17,7 @@ export default function LanguageSwitcher() {
   return <>
     <Button className="language-switcher" aria-label={t('common.language')} aria-haspopup="menu" aria-expanded={!!anchor} onClick={event => setAnchor(event.currentTarget)} startIcon={<LanguageIcon aria-hidden="true" />}>{current.short}</Button>
     <Menu anchorEl={anchor} open={!!anchor} onClose={() => setAnchor(null)}>
-      {choices.map(choice => <MenuItem key={choice.value} selected={current.value === choice.value} onClick={() => { if (isLanguage(choice.value)) void i18n.changeLanguage(choice.value); setAnchor(null); }}>{choice.label} — {choice.short}</MenuItem>)}
+      {choices.map(choice => <MenuItem key={choice.value} selected={current.value === choice.value} onClick={() => { if (isLanguage(choice.value)) void i18n.changeLanguage(choice.value); setAnchor(null); }}>{choice.short}</MenuItem>)}
     </Menu>
   </>;
 }
